@@ -1,0 +1,32 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    }
+  },
+  "description": "A scorer declined to score a dimension, usually because no evidence supported it.",
+  "properties": {
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dimension",
+    "reason"
+  ],
+  "title": "Abstention",
+  "type": "object"
+}

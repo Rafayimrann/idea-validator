@@ -1,0 +1,8 @@
+# Rubric set. Every verdict records `set_version`; every DimensionScore records <dimension>@v<version>.
+# Changing any anchor = bump that file's version AND set_version, then re-run the evaluation.
+set_version: r1
+scorers:                     # which M9 scorer owns which dimensions (see docs/decisions/0005)
+  demand: [demand_pain]
+  competition: [competition, differentiation]
+  feasibility: [feasibility, learning]
+  risk: [risk]

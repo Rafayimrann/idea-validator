@@ -1,0 +1,12 @@
+dimension: learning
+version: 1
+scale: 0-5
+anchors:
+  5: "Teaches several skills the student wants and makes a strong, demonstrable CV project."
+  4: "Teaches skills the student wants; shows well on a CV."
+  3: "Some new skills, or a decent CV project in the student's interests."
+  2: "Little new learning, or unrelated to the student's interests."
+  1: "Repeats what the student already does."
+  0: "No learning or portfolio value."
+features: [interest_overlap, new_skills]
+output_schema: score, confidence, evidence_ids, reason

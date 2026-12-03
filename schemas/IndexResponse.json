@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "added": {
+      "title": "Added",
+      "type": "integer"
+    },
+    "chunks": {
+      "title": "Chunks",
+      "type": "integer"
+    },
+    "skipped": {
+      "title": "Skipped",
+      "type": "integer"
+    },
+    "updated": {
+      "title": "Updated",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "added",
+    "updated",
+    "skipped",
+    "chunks"
+  ],
+  "title": "IndexResponse",
+  "type": "object"
+}

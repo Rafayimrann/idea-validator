@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "claim_id": {
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "text": {
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "claim_id",
+    "text"
+  ],
+  "title": "Claim",
+  "type": "object"
+}

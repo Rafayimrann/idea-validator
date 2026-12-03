@@ -1,0 +1,39 @@
+{
+  "properties": {
+    "content_type": {
+      "title": "Content Type",
+      "type": "string"
+    },
+    "fetched_at": {
+      "format": "date-time",
+      "title": "Fetched At",
+      "type": "string"
+    },
+    "from_cache": {
+      "title": "From Cache",
+      "type": "boolean"
+    },
+    "status": {
+      "title": "Status",
+      "type": "integer"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url",
+    "status",
+    "content_type",
+    "text",
+    "from_cache",
+    "fetched_at"
+  ],
+  "title": "FetchResponse",
+  "type": "object"
+}

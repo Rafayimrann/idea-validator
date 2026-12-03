@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "Compute": {
+      "enum": [
+        "laptop",
+        "free_gpu",
+        "paid"
+      ],
+      "title": "Compute",
+      "type": "string"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "A chunk of a card, returned by M6 search (Guide \u00a72.2). Every claim cites evidence_id.",
+      "properties": {
+        "card_id": {
+          "pattern": "^card_[a-z0-9]{6,32}$",
+          "title": "Card Id",
+          "type": "string"
+        },
+        "card_name": {
+          "default": "",
+          "title": "Card Name",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Retrieval similarity, higher is closer",
+          "title": "Score"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Goal": {
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "IdeaInput": {
+      "additionalProperties": false,
+      "properties": {
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 5000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "idea_id",
+        "version",
+        "title",
+        "text"
+      ],
+      "title": "IdeaInput",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "description": "Stored profile (Guide \u00a72.1). `version` increases on every update and is part of cache keys.",
+      "properties": {
+        "compute": {
+          "$ref": "#/$defs/Compute",
+          "default": "laptop"
+        },
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "hours_per_week": {
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Hours Per Week",
+          "type": "number"
+        },
+        "interests": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Interests",
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Skills",
+          "type": "array"
+        },
+        "team_size": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Team Size",
+          "type": "integer"
+        },
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "version": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "weeks_available": {
+          "maximum": 52,
+          "minimum": 1,
+          "title": "Weeks Available",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hours_per_week",
+        "weeks_available",
+        "team_size",
+        "goal",
+        "user_id"
+      ],
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "description": "M3 -> M9: score one idea version for one student.",
+  "properties": {
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "idea": {
+      "$ref": "#/$defs/IdeaInput"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "idea",
+    "profile",
+    "evidence"
+  ],
+  "title": "ScoreRequest",
+  "type": "object"
+}

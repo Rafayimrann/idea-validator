@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "cost_usd": {
+      "title": "Cost Usd",
+      "type": "number"
+    },
+    "latency_ms": {
+      "title": "Latency Ms",
+      "type": "integer"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "stop_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stop Reason"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "tokens_in": {
+      "title": "Tokens In",
+      "type": "integer"
+    },
+    "tokens_out": {
+      "title": "Tokens Out",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "text",
+    "model",
+    "tokens_in",
+    "tokens_out",
+    "cost_usd",
+    "latency_ms"
+  ],
+  "title": "LLMResponse",
+  "type": "object"
+}

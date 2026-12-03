@@ -1,0 +1,12 @@
+dimension: risk
+version: 1
+scale: 0-5   # 5 = no risk (good for the student)
+anchors:
+  5: "No legal, privacy, safety or platform-dependency concern."
+  4: "A minor concern with a clear mitigation."
+  3: "Handles personal data or depends on one platform's API, manageable with care."
+  2: "Several concerns (personal data, payments, platform terms)."
+  1: "A serious concern that needs legal or expert review."
+  0: "A blocker: illegal, unsafe or against platform terms."
+features: [soft_risks, risk_blockers]
+output_schema: score, confidence, evidence_ids, reason

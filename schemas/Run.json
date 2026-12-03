@@ -1,0 +1,669 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "DimensionScore": {
+      "additionalProperties": false,
+      "description": "One dimension scored 0..5 by a scorer (Guide \u00a72.2). No evidence ids -> the scorer abstains.",
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "features": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Features",
+          "type": "object"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "rubric_version": {
+          "pattern": "^[a-z_]+@v\\d+$",
+          "title": "Rubric Version",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dimension",
+        "score",
+        "confidence",
+        "evidence_ids",
+        "rubric_version",
+        "model"
+      ],
+      "title": "DimensionScore",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "A chunk of a card, returned by M6 search (Guide \u00a72.2). Every claim cites evidence_id.",
+      "properties": {
+        "card_id": {
+          "pattern": "^card_[a-z0-9]{6,32}$",
+          "title": "Card Id",
+          "type": "string"
+        },
+        "card_name": {
+          "default": "",
+          "title": "Card Name",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Retrieval similarity, higher is closer",
+          "title": "Score"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Flip": {
+      "description": "One sensitivity run that changed the verdict.",
+      "properties": {
+        "perturbation": {
+          "title": "Perturbation",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "perturbation",
+        "verdict",
+        "score"
+      ],
+      "title": "Flip",
+      "type": "object"
+    },
+    "GateResult": {
+      "properties": {
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/GateStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "GateResult",
+      "type": "object"
+    },
+    "GateStatus": {
+      "enum": [
+        "pass",
+        "fail",
+        "not_checked"
+      ],
+      "title": "GateStatus",
+      "type": "string"
+    },
+    "Gates": {
+      "properties": {
+        "duplicate": {
+          "$ref": "#/$defs/GateResult"
+        },
+        "evidence": {
+          "$ref": "#/$defs/GateResult"
+        },
+        "feasibility": {
+          "$ref": "#/$defs/GateResult"
+        },
+        "risk": {
+          "$ref": "#/$defs/GateResult"
+        }
+      },
+      "required": [
+        "evidence",
+        "feasibility",
+        "risk",
+        "duplicate"
+      ],
+      "title": "Gates",
+      "type": "object"
+    },
+    "RunKind": {
+      "enum": [
+        "validate",
+        "discover"
+      ],
+      "title": "RunKind",
+      "type": "string"
+    },
+    "RunStatus": {
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "WAITING_FOR_ANSWER",
+        "WAITING_FOR_APPROVAL",
+        "SUCCEEDED",
+        "FAILED"
+      ],
+      "title": "RunStatus",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "properties": {
+        "flipped": {
+          "title": "Flipped",
+          "type": "integer"
+        },
+        "flips": {
+          "items": {
+            "$ref": "#/$defs/Flip"
+          },
+          "title": "Flips",
+          "type": "array"
+        },
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "runs",
+        "flipped"
+      ],
+      "title": "Sensitivity",
+      "type": "object"
+    },
+    "Stability": {
+      "enum": [
+        "STABLE",
+        "BORDERLINE"
+      ],
+      "title": "Stability",
+      "type": "string"
+    },
+    "Thresholds": {
+      "properties": {
+        "T_go": {
+          "default": 70.0,
+          "title": "T Go",
+          "type": "number"
+        },
+        "T_no": {
+          "default": 50.0,
+          "title": "T No",
+          "type": "number"
+        },
+        "floor": {
+          "default": 1.5,
+          "title": "Floor",
+          "type": "number"
+        }
+      },
+      "title": "Thresholds",
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Output of M11 (Guide \u00a72.3). Produced by deterministic code, never by a model.",
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "gates": {
+          "$ref": "#/$defs/Gates"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "missing_dimensions": {
+          "items": {
+            "$ref": "#/$defs/Dimension"
+          },
+          "title": "Missing Dimensions",
+          "type": "array"
+        },
+        "reasons": {
+          "description": "Plain-language why, in order",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Weighted 0..100; null when a gate decided first",
+          "title": "Score"
+        },
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/DimensionScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "stability": {
+          "$ref": "#/$defs/Stability"
+        },
+        "thresholds": {
+          "$ref": "#/$defs/Thresholds"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "versions": {
+          "$ref": "#/$defs/Versions"
+        },
+        "weakest_dimension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "weights": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Dimension"
+          },
+          "title": "Weights",
+          "type": "object"
+        },
+        "what_would_make_go": {
+          "items": {
+            "$ref": "#/$defs/WhatIfSuggestion"
+          },
+          "title": "What Would Make Go",
+          "type": "array"
+        }
+      },
+      "required": [
+        "idea_id",
+        "version",
+        "run_id",
+        "verdict",
+        "stability",
+        "score",
+        "confidence",
+        "gates",
+        "weights",
+        "thresholds",
+        "scores",
+        "sensitivity",
+        "versions"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    },
+    "VerdictLabel": {
+      "enum": [
+        "GO",
+        "PIVOT",
+        "NO-GO",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "title": "VerdictLabel",
+      "type": "string"
+    },
+    "Versions": {
+      "properties": {
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "profile_weights": {
+          "default": "",
+          "title": "Profile Weights",
+          "type": "string"
+        },
+        "prompts": {
+          "default": "",
+          "title": "Prompts",
+          "type": "string"
+        },
+        "rubrics": {
+          "default": "",
+          "title": "Rubrics",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine"
+      ],
+      "title": "Versions",
+      "type": "object"
+    },
+    "WhatIfChange": {
+      "additionalProperties": false,
+      "description": "A hypothetical change. `kind` is \"score\" (a dimension moves) or \"hours\" (more build hours).",
+      "properties": {
+        "dimension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "pattern": "^(score|hours)$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "new_value": {
+          "minimum": 0,
+          "title": "New Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "new_value"
+      ],
+      "title": "WhatIfChange",
+      "type": "object"
+    },
+    "WhatIfSuggestion": {
+      "properties": {
+        "change": {
+          "title": "Change",
+          "type": "string"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/WhatIfChange"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "new_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "New Score"
+        },
+        "new_stability": {
+          "$ref": "#/$defs/Stability"
+        },
+        "new_verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "change",
+        "changes",
+        "new_score",
+        "new_verdict",
+        "new_stability"
+      ],
+      "title": "WhatIfSuggestion",
+      "type": "object"
+    }
+  },
+  "description": "Status of a Discover or Validate run (GET /runs/{id}).",
+  "properties": {
+    "cost_usd": {
+      "default": 0.0,
+      "title": "Cost Usd",
+      "type": "number"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "current_step": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Current Step"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "evidence": {
+      "description": "Retrieved evidence, for citation links",
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "idea_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Idea Id"
+    },
+    "kind": {
+      "$ref": "#/$defs/RunKind"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/RunStatus"
+    },
+    "steps_done": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Steps Done",
+      "type": "array"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "verdict": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Verdict"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Version"
+    }
+  },
+  "required": [
+    "run_id",
+    "kind",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "Run",
+  "type": "object"
+}

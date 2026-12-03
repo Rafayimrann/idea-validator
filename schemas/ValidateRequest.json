@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "maxLength": 5000,
+      "minLength": 10,
+      "title": "Text",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "text"
+  ],
+  "title": "ValidateRequest",
+  "type": "object"
+}

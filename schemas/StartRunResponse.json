@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "idea_id": {
+      "title": "Idea Id",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run_id",
+    "idea_id",
+    "version"
+  ],
+  "title": "StartRunResponse",
+  "type": "object"
+}
