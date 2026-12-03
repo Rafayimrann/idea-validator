@@ -1,0 +1,48 @@
+# Root tooling config only. Each library and service has its own pyproject.toml and Dockerfile.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["services/ui", "**/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "RUF"]
+ignore = [
+  "S101",   # assert is fine in tests and for internal invariants
+  "S104",   # services bind 0.0.0.0 inside containers
+  "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S108", "S311"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+  "contracts", "svc_common", "ideadb",
+  "verdict_svc", "gateway_svc", "orchestrator_svc", "tools_svc", "kb_svc",
+  "validators_svc", "scouts_svc", "ingestion_job",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = false
+plugins = ["pydantic.mypy"]
+# Editable installs are not visible to mypy, so point it at each package's folder.
+mypy_path = "libs/contracts:libs/common:libs/db:services/verdict:services/gateway:services/orchestrator:services/tools:services/kb:services/validators:services/scouts:jobs/ingestion"
+packages = [
+  "contracts", "svc_common", "ideadb",
+  "verdict_svc", "gateway_svc", "orchestrator_svc", "tools_svc", "kb_svc",
+  "validators_svc", "scouts_svc", "ingestion_job",
+]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*", "fastembed.*", "argon2.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --import-mode=importlib"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = ["db: needs a Postgres with pgvector (DATABASE_URL)"]

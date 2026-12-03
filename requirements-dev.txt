@@ -1,0 +1,19 @@
+# Everything needed to lint, type-check and test all Python packages locally and in CI.
+#   python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
+-e libs/contracts
+-e libs/common
+-e libs/db
+-e services/verdict
+-e services/gateway
+-e services/orchestrator
+-e services/tools
+-e services/kb
+-e services/validators
+-e services/scouts
+-e jobs/ingestion
+pytest==9.2.0
+pytest-asyncio==1.5.0
+ruff==0.17.6
+mypy==2.4.1
+types-PyYAML==6.0.12.20261122
+pre-commit==4.7.0

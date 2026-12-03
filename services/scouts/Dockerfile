@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1.7
+# M4 Scouts: a CLI run by the ingest CronJob, e.g. --source hackernews --limit 200 --out /data/raw/hn.jsonl
+# Build from the repository root:  docker build -f services/scouts/Dockerfile -t scouts:$(git rev-parse --short HEAD) .
+FROM python:3.12.16-slim AS build
+WORKDIR /src
+COPY libs/ libs/
+COPY services/scouts/ services/scouts/
+# The optional "extra_ca" secret is only for builds behind a TLS-inspecting proxy; normal builds skip it.
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -f /run/secrets/extra_ca ]; then export PIP_CERT=/run/secrets/extra_ca; fi; \
+    pip install --no-cache-dir --prefix=/install libs/contracts libs/common services/scouts
+
+FROM python:3.12.16-slim
+RUN useradd --create-home --uid 10001 app && mkdir -p /app/traces && chown app /app/traces
+WORKDIR /app
+COPY --from=build /install /usr/local
+
+ENV PYTHONUNBUFFERED=1 TRACE_DIR=/app/traces
+USER 10001
+ENTRYPOINT ["python", "-m", "scouts_svc"]

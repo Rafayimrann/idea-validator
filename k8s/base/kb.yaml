@@ -1,0 +1,55 @@
+# M6 knowledge base. The embedding model is baked into the image (no internet needed).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kb
+  labels: { app: kb, part-of: idea-validator }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: kb }
+  template:
+    metadata:
+      labels:
+        app: kb
+        part-of: idea-validator
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: kb
+          image: kb
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL, optional: false } }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; Phase 3 sets them from `kubectl top` measurements
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { cpu: 1000m, memory: 768Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: traces, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: kb, labels: { app: kb } }
+spec:
+  selector: { app: kb }
+  ports: [{ name: http, port: 8000, targetPort: http }]

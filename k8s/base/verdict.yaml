@@ -1,0 +1,57 @@
+# M11 verdict engine. Rules come from the verdict-config ConfigMap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verdict
+  labels: { app: verdict, part-of: idea-validator }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: verdict }
+  template:
+    metadata:
+      labels:
+        app: verdict
+        part-of: idea-validator
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: verdict
+          image: verdict
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: VERDICT_CONFIG, value: "/app/config/verdict.yaml" }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; Phase 3 sets them from `kubectl top` measurements
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+            - { name: verdict-config, mountPath: /app/config, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: traces, emptyDir: {} }
+        - name: verdict-config
+          configMap: { name: verdict-config }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: verdict, labels: { app: verdict } }
+spec:
+  selector: { app: verdict }
+  ports: [{ name: http, port: 8000, targetPort: http }]

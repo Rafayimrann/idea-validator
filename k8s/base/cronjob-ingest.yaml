@@ -1,0 +1,42 @@
+# M4 scouts + M6i ingestion every 6 hours. Scouts run as init containers (one per source) and write
+# JSONL to a shared emptyDir; the ingestion container then indexes it through M6. Scouts reach the
+# internet only through M5 (the NetworkPolicy blocks everything else).
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: ingest }
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata: { labels: { app: ingest, part-of: idea-validator } }
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+          initContainers:
+            - name: scout-hackernews
+              image: scouts
+              args: ["--source", "hackernews", "--limit", "200", "--out", "/data/raw/hackernews.jsonl", "--tools-url", "http://tools:8000"]
+              volumeMounts: [{ name: raw, mountPath: /data/raw }]
+              resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+            - name: scout-github
+              image: scouts
+              args: ["--source", "github", "--limit", "150", "--out", "/data/raw/github.jsonl", "--tools-url", "http://tools:8000"]
+              volumeMounts: [{ name: raw, mountPath: /data/raw }]
+              resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          containers:
+            - name: ingestion
+              image: ingestion
+              args: ["--input", "/data/raw", "--kb-url", "http://kb:8000"]
+              volumeMounts: [{ name: raw, mountPath: /data/raw }]
+              resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumes: [{ name: raw, emptyDir: {} }]
