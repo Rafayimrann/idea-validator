@@ -1,0 +1,23 @@
+# secrets
+.env
+*.pem
+kubeconfig*
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# node
+node_modules/
+services/ui/dist/
+# runtime data
+traces/
+data/raw/
+eval/results/*.json
+!eval/results/.gitkeep
+k8s/.generated/
+*.tsbuildinfo

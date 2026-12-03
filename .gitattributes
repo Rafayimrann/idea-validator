@@ -1,0 +1,4 @@
+# Keep Unix line endings for scripts and config, also on Windows checkouts
+* text=auto eol=lf
+*.png binary
+*.zst binary
