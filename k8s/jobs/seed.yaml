@@ -1,0 +1,20 @@
+# One-off: load the committed card snapshot (data/snapshot, baked into the ingestion image) into M6.
+#   kubectl -n idea-validator delete job seed --ignore-not-found && kubectl apply -n idea-validator -f k8s/jobs/seed.yaml
+apiVersion: batch/v1
+kind: Job
+metadata: { name: seed }
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata: { labels: { app: seed, part-of: idea-validator } }
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: ingestion
+          image: ingestion
+          args: ["--input", "/app/snapshot", "--kb-url", "http://kb:8000"]
+          resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }

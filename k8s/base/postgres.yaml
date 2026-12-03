@@ -1,0 +1,47 @@
+# M2 storage: Postgres 16 + pgvector (application data and the knowledge base). PVC per replica.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres, labels: { app: postgres, part-of: idea-validator } }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres, part-of: idea-validator } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { fsGroup: 999, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:0.8.1-pg16
+          ports: [{ containerPort: 5432, name: pg }]
+          env:
+            - { name: POSTGRES_USER, value: idea }
+            - { name: POSTGRES_DB, value: idea }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: POSTGRES_PASSWORD } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "idea", "-d", "idea"] }
+            periodSeconds: 5
+          livenessProbe:
+            exec: { command: ["pg_isready", "-U", "idea", "-d", "idea"] }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, labels: { app: postgres } }
+spec:
+  selector: { app: postgres }
+  ports: [{ name: pg, port: 5432, targetPort: pg }]

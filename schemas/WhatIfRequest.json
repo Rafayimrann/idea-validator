@@ -1,0 +1,285 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "DimensionScore": {
+      "additionalProperties": false,
+      "description": "One dimension scored 0..5 by a scorer (Guide \u00a72.2). No evidence ids -> the scorer abstains.",
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "features": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Features",
+          "type": "object"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "rubric_version": {
+          "pattern": "^[a-z_]+@v\\d+$",
+          "title": "Rubric Version",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dimension",
+        "score",
+        "confidence",
+        "evidence_ids",
+        "rubric_version",
+        "model"
+      ],
+      "title": "DimensionScore",
+      "type": "object"
+    },
+    "GateInputs": {
+      "additionalProperties": false,
+      "description": "Numbers M11's hard gates need besides the six scores (Description \u00a75.2).\n\nComputed in code by M9 from the evidence and the profile, never by a model.",
+      "properties": {
+        "available_hours": {
+          "minimum": 0,
+          "title": "Available Hours",
+          "type": "number"
+        },
+        "duplicate_evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Evidence Id"
+        },
+        "duplicate_product": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Product"
+        },
+        "estimated_hours": {
+          "minimum": 0,
+          "title": "Estimated Hours",
+          "type": "number"
+        },
+        "n_platforms": {
+          "description": "Distinct platforms among those sources",
+          "minimum": 0,
+          "title": "N Platforms",
+          "type": "integer"
+        },
+        "n_sources": {
+          "description": "Independent sources (distinct cards), see DDR 0001",
+          "minimum": 0,
+          "title": "N Sources",
+          "type": "integer"
+        },
+        "risk_blockers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Risk Blockers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "n_sources",
+        "n_platforms",
+        "estimated_hours",
+        "available_hours"
+      ],
+      "title": "GateInputs",
+      "type": "object"
+    },
+    "Goal": {
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "VerdictRequest": {
+      "additionalProperties": false,
+      "description": "M3 -> M11 POST /verdict.",
+      "properties": {
+        "gate_inputs": {
+          "$ref": "#/$defs/GateInputs"
+        },
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "rubrics_version": {
+          "default": "",
+          "title": "Rubrics Version",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/DimensionScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "weights": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/Dimension"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Override the goal preset; must add to 100",
+          "title": "Weights"
+        }
+      },
+      "required": [
+        "idea_id",
+        "version",
+        "run_id",
+        "goal",
+        "scores",
+        "gate_inputs"
+      ],
+      "title": "VerdictRequest",
+      "type": "object"
+    },
+    "WhatIfChange": {
+      "additionalProperties": false,
+      "description": "A hypothetical change. `kind` is \"score\" (a dimension moves) or \"hours\" (more build hours).",
+      "properties": {
+        "dimension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "pattern": "^(score|hours)$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "new_value": {
+          "minimum": 0,
+          "title": "New Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "new_value"
+      ],
+      "title": "WhatIfChange",
+      "type": "object"
+    }
+  },
+  "description": "M11 POST /whatif: recompute a verdict with hypothetical changes applied.",
+  "properties": {
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/WhatIfChange"
+      },
+      "minItems": 1,
+      "title": "Changes",
+      "type": "array"
+    },
+    "request": {
+      "$ref": "#/$defs/VerdictRequest"
+    }
+  },
+  "required": [
+    "request",
+    "changes"
+  ],
+  "title": "WhatIfRequest",
+  "type": "object"
+}

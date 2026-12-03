@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One dimension scored 0..5 by a scorer (Guide \u00a72.2). No evidence ids -> the scorer abstains.",
+  "properties": {
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "features": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Features",
+      "type": "object"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+    },
+    "rubric_version": {
+      "pattern": "^[a-z_]+@v\\d+$",
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "score": {
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Score",
+      "type": "number"
+    }
+  },
+  "required": [
+    "dimension",
+    "score",
+    "confidence",
+    "evidence_ids",
+    "rubric_version",
+    "model"
+  ],
+  "title": "DimensionScore",
+  "type": "object"
+}

@@ -1,0 +1,110 @@
+# Local development only. The deployment target is Kubernetes (k8s/).
+#   cp .env.example .env        # then set JWT_SECRET (and optionally ANTHROPIC_API_KEY, GITHUB_TOKEN)
+#   docker compose up -d --build
+#   docker compose run --rm seed    # load the committed card snapshot into the knowledge base
+#   open http://localhost:8080
+# Only the infrastructure, for running services from your editor:  docker compose up -d postgres redis
+
+x-python-env: &python-env
+  DATABASE_URL: postgresql+psycopg://idea:${POSTGRES_PASSWORD:-idea}@postgres:5432/idea
+  TRACE_DIR: /app/traces
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg16
+    environment:
+      POSTGRES_USER: idea
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-idea}
+      POSTGRES_DB: idea
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idea -d idea"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4.7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: services/gateway/Dockerfile }
+    image: gateway:local
+    command: ["python", "-m", "ideadb.migrate"]
+    environment: *python-env
+    depends_on: { postgres: { condition: service_healthy } }
+
+  gateway:
+    image: gateway:local
+    environment:
+      <<: *python-env
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ORCHESTRATOR_URL: http://orchestrator:8000
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  orchestrator:
+    build: { context: ., dockerfile: services/orchestrator/Dockerfile }
+    environment:
+      <<: *python-env
+      KB_URL: http://kb:8000
+      VALIDATORS_URL: http://validators:8000
+      VERDICT_URL: http://verdict:8000
+    volumes: [traces:/app/traces]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  verdict:
+    build: { context: ., dockerfile: services/verdict/Dockerfile }
+    volumes: ["./config/verdict.yaml:/app/config/verdict.yaml:ro"]
+
+  validators:
+    build: { context: ., dockerfile: services/validators/Dockerfile }
+    environment:
+      TOOLS_URL: http://tools:8000
+      SCORER_BACKEND: ${SCORER_BACKEND:-auto}
+    volumes: ["./rubrics:/app/rubrics:ro"]
+
+  tools:
+    build: { context: ., dockerfile: services/tools/Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      LLM_EFFORT: ${LLM_EFFORT:-low}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      USER_AGENT: ${USER_AGENT:-IdeaValidator-StudentProject/0.1}
+    depends_on: { redis: { condition: service_healthy } }
+
+  kb:
+    build: { context: ., dockerfile: services/kb/Dockerfile }
+    environment: *python-env
+    ports: ["8004:8000"]   # published so eval/retrieval/run_eval.py can reach it
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  ui:
+    build: { context: ., dockerfile: services/ui/Dockerfile }
+    environment:
+      API_UPSTREAM: gateway:8000
+    ports: ["8080:8080"]
+    depends_on: [gateway]
+
+  # One-off jobs (docker compose run --rm <name>)
+  seed:
+    build: { context: ., dockerfile: jobs/ingestion/Dockerfile }
+    command: ["--input", "/app/snapshot", "--kb-url", "http://kb:8000"]
+    profiles: [jobs]
+    depends_on: [kb]
+
+  scout-hn:
+    build: { context: ., dockerfile: services/scouts/Dockerfile }
+    command: ["--source", "hackernews", "--limit", "200", "--out", "/data/raw/hackernews.jsonl", "--tools-url", "http://tools:8000"]
+    volumes: ["./data/raw:/data/raw"]
+    profiles: [jobs]
+    depends_on: [tools]
+
+volumes:
+  pgdata:
+  traces:

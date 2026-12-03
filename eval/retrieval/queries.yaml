@@ -1,0 +1,68 @@
+# Retrieval evaluation set (Description: "retrieval quality measured on at least 20 hand-written queries").
+# For each query, list the card ids that a human judged RELEVANT (any order). Use
+# `python eval/retrieval/run_eval.py --suggest` to see candidates, open their URLs, and decide yourself.
+# Write these BEFORE tuning retrieval and do not change them to make a method look better.
+# Phase 1 baseline: vector-only search. Phase 2: hybrid + rerank, measured on the same file.
+version: 1
+k: 5
+queries:
+  - id: q01
+    text: personal budgeting app that tracks expenses
+    relevant: []
+  - id: q02
+    text: self-hosted alternative to a popular SaaS tool
+    relevant: []
+  - id: q03
+    text: open source note taking app with local-first sync
+    relevant: []
+  - id: q04
+    text: AI coding agent that writes and reviews pull requests
+    relevant: []
+  - id: q05
+    text: tool to monitor and reduce cloud or LLM API costs
+    relevant: []
+  - id: q06
+    text: language learning or flashcard app for students
+    relevant: []
+  - id: q07
+    text: privacy-focused analytics without cookies
+    relevant: []
+  - id: q08
+    text: password manager or secrets management
+    relevant: []
+  - id: q09
+    text: e-commerce store builder for small sellers
+    relevant: []
+  - id: q10
+    text: fitness or workout tracking
+    relevant: []
+  - id: q11
+    text: invoice and accounting software for freelancers
+    relevant: []
+  - id: q12
+    text: database GUI or SQL client
+    relevant: []
+  - id: q13
+    text: browser extension that blocks distractions to help focus
+    relevant: []
+  - id: q14
+    text: video editing or screen recording tool
+    relevant: []
+  - id: q15
+    text: chat with your documents using retrieval augmented generation
+    relevant: []
+  - id: q16
+    text: home automation or IoT dashboard
+    relevant: []
+  - id: q17
+    text: terminal or command line productivity tool
+    relevant: []
+  - id: q18
+    text: game made by an indie developer
+    relevant: []
+  - id: q19
+    text: job search or resume builder
+    relevant: []
+  - id: q20
+    text: data visualization library for dashboards
+    relevant: []

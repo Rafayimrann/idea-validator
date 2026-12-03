@@ -1,0 +1,2041 @@
+{
+  "$comment": "schema version 1; generated, do not edit",
+  "$defs": {
+    "Abstention": {
+      "description": "A scorer declined to score a dimension, usually because no evidence supported it.",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "reason"
+      ],
+      "title": "Abstention",
+      "type": "object"
+    },
+    "CheckRequest": {
+      "properties": {
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "claims"
+      ],
+      "title": "CheckRequest",
+      "type": "object"
+    },
+    "CheckResponse": {
+      "properties": {
+        "results": {
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "title": "CheckResponse",
+      "type": "object"
+    },
+    "CheckResult": {
+      "properties": {
+        "claim_id": {
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "missing_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Ids",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "supported": {
+          "title": "Supported",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "claim_id",
+        "supported",
+        "reason"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Claim": {
+      "properties": {
+        "claim_id": {
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id",
+        "text"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Compute": {
+      "enum": [
+        "laptop",
+        "free_gpu",
+        "paid"
+      ],
+      "title": "Compute",
+      "type": "string"
+    },
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "DimensionScore": {
+      "additionalProperties": false,
+      "description": "One dimension scored 0..5 by a scorer (Guide \u00a72.2). No evidence ids -> the scorer abstains.",
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "features": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Features",
+          "type": "object"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "rubric_version": {
+          "pattern": "^[a-z_]+@v\\d+$",
+          "title": "Rubric Version",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dimension",
+        "score",
+        "confidence",
+        "evidence_ids",
+        "rubric_version",
+        "model"
+      ],
+      "title": "DimensionScore",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "A chunk of a card, returned by M6 search (Guide \u00a72.2). Every claim cites evidence_id.",
+      "properties": {
+        "card_id": {
+          "pattern": "^card_[a-z0-9]{6,32}$",
+          "title": "Card Id",
+          "type": "string"
+        },
+        "card_name": {
+          "default": "",
+          "title": "Card Name",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Retrieval similarity, higher is closer",
+          "title": "Score"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "FetchRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "caller": {
+          "default": "unknown",
+          "description": "Which module asked, for traces and budgets",
+          "title": "Caller",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "url": {
+          "pattern": "^https://",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "FetchRequest",
+      "type": "object"
+    },
+    "FetchResponse": {
+      "properties": {
+        "content_type": {
+          "title": "Content Type",
+          "type": "string"
+        },
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "from_cache": {
+          "title": "From Cache",
+          "type": "boolean"
+        },
+        "status": {
+          "title": "Status",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "status",
+        "content_type",
+        "text",
+        "from_cache",
+        "fetched_at"
+      ],
+      "title": "FetchResponse",
+      "type": "object"
+    },
+    "Flip": {
+      "description": "One sensitivity run that changed the verdict.",
+      "properties": {
+        "perturbation": {
+          "title": "Perturbation",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "perturbation",
+        "verdict",
+        "score"
+      ],
+      "title": "Flip",
+      "type": "object"
+    },
+    "GateInputs": {
+      "additionalProperties": false,
+      "description": "Numbers M11's hard gates need besides the six scores (Description \u00a75.2).\n\nComputed in code by M9 from the evidence and the profile, never by a model.",
+      "properties": {
+        "available_hours": {
+          "minimum": 0,
+          "title": "Available Hours",
+          "type": "number"
+        },
+        "duplicate_evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Evidence Id"
+        },
+        "duplicate_product": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Product"
+        },
+        "estimated_hours": {
+          "minimum": 0,
+          "title": "Estimated Hours",
+          "type": "number"
+        },
+        "n_platforms": {
+          "description": "Distinct platforms among those sources",
+          "minimum": 0,
+          "title": "N Platforms",
+          "type": "integer"
+        },
+        "n_sources": {
+          "description": "Independent sources (distinct cards), see DDR 0001",
+          "minimum": 0,
+          "title": "N Sources",
+          "type": "integer"
+        },
+        "risk_blockers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Risk Blockers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "n_sources",
+        "n_platforms",
+        "estimated_hours",
+        "available_hours"
+      ],
+      "title": "GateInputs",
+      "type": "object"
+    },
+    "GateResult": {
+      "properties": {
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/GateStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "GateResult",
+      "type": "object"
+    },
+    "GateStatus": {
+      "enum": [
+        "pass",
+        "fail",
+        "not_checked"
+      ],
+      "title": "GateStatus",
+      "type": "string"
+    },
+    "Gates": {
+      "properties": {
+        "duplicate": {
+          "$ref": "#/$defs/GateResult"
+        },
+        "evidence": {
+          "$ref": "#/$defs/GateResult"
+        },
+        "feasibility": {
+          "$ref": "#/$defs/GateResult"
+        },
+        "risk": {
+          "$ref": "#/$defs/GateResult"
+        }
+      },
+      "required": [
+        "evidence",
+        "feasibility",
+        "risk",
+        "duplicate"
+      ],
+      "title": "Gates",
+      "type": "object"
+    },
+    "Goal": {
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "IdeaCard": {
+      "additionalProperties": false,
+      "description": "A product, startup or idea found in a public source (Guide \u00a72.1). Stored by M6.",
+      "properties": {
+        "customer": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Customer",
+          "type": "string"
+        },
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "funding_usd": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Funding Usd"
+        },
+        "id": {
+          "pattern": "^card_[a-z0-9]{6,32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "niche_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Niche Tags",
+          "type": "array"
+        },
+        "problem": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Problem",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "source": {
+          "description": "Platform the card came from, e.g. hackernews, github",
+          "title": "Source",
+          "type": "string"
+        },
+        "stage": {
+          "default": "unknown",
+          "title": "Stage",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Summary",
+          "type": "string"
+        },
+        "text": {
+          "description": "Cleaned text used for embeddings",
+          "title": "Text",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "source",
+        "url",
+        "fetched_at",
+        "text"
+      ],
+      "title": "IdeaCard",
+      "type": "object"
+    },
+    "IdeaInput": {
+      "additionalProperties": false,
+      "properties": {
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 5000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "idea_id",
+        "version",
+        "title",
+        "text"
+      ],
+      "title": "IdeaInput",
+      "type": "object"
+    },
+    "IdeaSource": {
+      "enum": [
+        "own",
+        "generated"
+      ],
+      "title": "IdeaSource",
+      "type": "string"
+    },
+    "IdeaSummary": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "latest_version": {
+          "title": "Latest Version",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/IdeaSource"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idea_id",
+        "title",
+        "source",
+        "latest_version",
+        "created_at"
+      ],
+      "title": "IdeaSummary",
+      "type": "object"
+    },
+    "IndexRequest": {
+      "description": "M6i -> M6: add cards. Idempotent: a URL already stored with the same content is skipped.",
+      "properties": {
+        "cards": {
+          "items": {
+            "$ref": "#/$defs/IdeaCard"
+          },
+          "maxItems": 500,
+          "title": "Cards",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "cards"
+      ],
+      "title": "IndexRequest",
+      "type": "object"
+    },
+    "IndexResponse": {
+      "properties": {
+        "added": {
+          "title": "Added",
+          "type": "integer"
+        },
+        "chunks": {
+          "title": "Chunks",
+          "type": "integer"
+        },
+        "skipped": {
+          "title": "Skipped",
+          "type": "integer"
+        },
+        "updated": {
+          "title": "Updated",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "added",
+        "updated",
+        "skipped",
+        "chunks"
+      ],
+      "title": "IndexResponse",
+      "type": "object"
+    },
+    "LLMMessage": {
+      "properties": {
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "LLMMessage",
+      "type": "object"
+    },
+    "LLMRequest": {
+      "additionalProperties": false,
+      "description": "Every hosted-model call goes through M5 (the only module with internet access).",
+      "properties": {
+        "caller": {
+          "default": "unknown",
+          "title": "Caller",
+          "type": "string"
+        },
+        "json_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When set, the reply must be JSON matching this schema",
+          "title": "Json Schema"
+        },
+        "max_tokens": {
+          "default": 2000,
+          "maximum": 64000,
+          "minimum": 1,
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/LLMMessage"
+          },
+          "minItems": 1,
+          "title": "Messages",
+          "type": "array"
+        },
+        "system": {
+          "title": "System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "messages"
+      ],
+      "title": "LLMRequest",
+      "type": "object"
+    },
+    "LLMResponse": {
+      "properties": {
+        "cost_usd": {
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "stop_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Reason"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "tokens_in": {
+          "title": "Tokens In",
+          "type": "integer"
+        },
+        "tokens_out": {
+          "title": "Tokens Out",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "model",
+        "tokens_in",
+        "tokens_out",
+        "cost_usd",
+        "latency_ms"
+      ],
+      "title": "LLMResponse",
+      "type": "object"
+    },
+    "LoginRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        },
+        "password": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Password",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ],
+      "title": "LoginRequest",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "description": "Stored profile (Guide \u00a72.1). `version` increases on every update and is part of cache keys.",
+      "properties": {
+        "compute": {
+          "$ref": "#/$defs/Compute",
+          "default": "laptop"
+        },
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "hours_per_week": {
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Hours Per Week",
+          "type": "number"
+        },
+        "interests": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Interests",
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Skills",
+          "type": "array"
+        },
+        "team_size": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Team Size",
+          "type": "integer"
+        },
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "version": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "weeks_available": {
+          "maximum": 52,
+          "minimum": 1,
+          "title": "Weeks Available",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hours_per_week",
+        "weeks_available",
+        "team_size",
+        "goal",
+        "user_id"
+      ],
+      "title": "Profile",
+      "type": "object"
+    },
+    "ProfileIn": {
+      "additionalProperties": false,
+      "description": "What the student edits (PUT /profile).",
+      "properties": {
+        "compute": {
+          "$ref": "#/$defs/Compute",
+          "default": "laptop"
+        },
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "hours_per_week": {
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Hours Per Week",
+          "type": "number"
+        },
+        "interests": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Interests",
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Skills",
+          "type": "array"
+        },
+        "team_size": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Team Size",
+          "type": "integer"
+        },
+        "weeks_available": {
+          "maximum": 52,
+          "minimum": 1,
+          "title": "Weeks Available",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hours_per_week",
+        "weeks_available",
+        "team_size",
+        "goal"
+      ],
+      "title": "ProfileIn",
+      "type": "object"
+    },
+    "RegisterRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        },
+        "password": {
+          "maxLength": 128,
+          "minLength": 8,
+          "title": "Password",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ],
+      "title": "RegisterRequest",
+      "type": "object"
+    },
+    "Rubric": {
+      "additionalProperties": false,
+      "description": "A versioned scoring rubric (Guide \u00a710). Loaded from rubrics/<dimension>.yaml.",
+      "properties": {
+        "anchors": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Anchors",
+          "type": "object"
+        },
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/RubricExample"
+          },
+          "title": "Examples",
+          "type": "array"
+        },
+        "features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Features",
+          "type": "array"
+        },
+        "output_schema": {
+          "default": "score, confidence, evidence_ids, reason",
+          "title": "Output Schema",
+          "type": "string"
+        },
+        "scale": {
+          "default": "0-5",
+          "title": "Scale",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dimension",
+        "version",
+        "anchors"
+      ],
+      "title": "Rubric",
+      "type": "object"
+    },
+    "RubricExample": {
+      "properties": {
+        "expected": {
+          "additionalProperties": true,
+          "title": "Expected",
+          "type": "object"
+        },
+        "input": {
+          "title": "Input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input",
+        "expected"
+      ],
+      "title": "RubricExample",
+      "type": "object"
+    },
+    "Run": {
+      "description": "Status of a Discover or Validate run (GET /runs/{id}).",
+      "properties": {
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "current_step": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Step"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "evidence": {
+          "description": "Retrieved evidence, for citation links",
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "idea_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idea Id"
+        },
+        "kind": {
+          "$ref": "#/$defs/RunKind"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/RunStatus"
+        },
+        "steps_done": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps Done",
+          "type": "array"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "run_id",
+        "kind",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "Run",
+      "type": "object"
+    },
+    "RunEvent": {
+      "additionalProperties": false,
+      "description": "Live progress event (SSE in Phase 2). Phase 1 stores them; the UI polls GET /runs/{id}.",
+      "properties": {
+        "agent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "data": {
+          "additionalProperties": true,
+          "title": "Data",
+          "type": "object"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "pattern": "^(status|step_started|step_finished|tool_call|llm_call|error)$",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "type",
+        "ts"
+      ],
+      "title": "RunEvent",
+      "type": "object"
+    },
+    "RunKind": {
+      "enum": [
+        "validate",
+        "discover"
+      ],
+      "title": "RunKind",
+      "type": "string"
+    },
+    "RunStatus": {
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "WAITING_FOR_ANSWER",
+        "WAITING_FOR_APPROVAL",
+        "SUCCEEDED",
+        "FAILED"
+      ],
+      "title": "RunStatus",
+      "type": "string"
+    },
+    "ScoreRequest": {
+      "description": "M3 -> M9: score one idea version for one student.",
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "idea": {
+          "$ref": "#/$defs/IdeaInput"
+        },
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "idea",
+        "profile",
+        "evidence"
+      ],
+      "title": "ScoreRequest",
+      "type": "object"
+    },
+    "ScoreResponse": {
+      "properties": {
+        "abstained": {
+          "items": {
+            "$ref": "#/$defs/Abstention"
+          },
+          "title": "Abstained",
+          "type": "array"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "gate_inputs": {
+          "$ref": "#/$defs/GateInputs"
+        },
+        "rubrics_version": {
+          "default": "",
+          "title": "Rubrics Version",
+          "type": "string"
+        },
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/DimensionScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "trace": {
+          "description": "Model and tool calls made while scoring; M3 writes them to the run trace",
+          "items": {
+            "$ref": "#/$defs/TraceRecord"
+          },
+          "title": "Trace",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scores",
+        "gate_inputs"
+      ],
+      "title": "ScoreResponse",
+      "type": "object"
+    },
+    "SearchFilters": {
+      "additionalProperties": false,
+      "properties": {
+        "date_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date From"
+        },
+        "date_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date To"
+        },
+        "niches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Niches",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "title": "SearchFilters",
+      "type": "object"
+    },
+    "SearchRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "$ref": "#/$defs/SearchFilters"
+        },
+        "k": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        },
+        "query": {
+          "maxLength": 2000,
+          "minLength": 2,
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "SearchRequest",
+      "type": "object"
+    },
+    "SearchResponse": {
+      "properties": {
+        "embed_model": {
+          "title": "Embed Model",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items",
+        "embed_model"
+      ],
+      "title": "SearchResponse",
+      "type": "object"
+    },
+    "Sensitivity": {
+      "properties": {
+        "flipped": {
+          "title": "Flipped",
+          "type": "integer"
+        },
+        "flips": {
+          "items": {
+            "$ref": "#/$defs/Flip"
+          },
+          "title": "Flips",
+          "type": "array"
+        },
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "runs",
+        "flipped"
+      ],
+      "title": "Sensitivity",
+      "type": "object"
+    },
+    "Stability": {
+      "enum": [
+        "STABLE",
+        "BORDERLINE"
+      ],
+      "title": "Stability",
+      "type": "string"
+    },
+    "StartRunResponse": {
+      "properties": {
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "idea_id",
+        "version"
+      ],
+      "title": "StartRunResponse",
+      "type": "object"
+    },
+    "Thresholds": {
+      "properties": {
+        "T_go": {
+          "default": 70.0,
+          "title": "T Go",
+          "type": "number"
+        },
+        "T_no": {
+          "default": 50.0,
+          "title": "T No",
+          "type": "number"
+        },
+        "floor": {
+          "default": 1.5,
+          "title": "Floor",
+          "type": "number"
+        }
+      },
+      "title": "Thresholds",
+      "type": "object"
+    },
+    "TokenResponse": {
+      "properties": {
+        "access_token": {
+          "title": "Access Token",
+          "type": "string"
+        },
+        "expires_in": {
+          "title": "Expires In",
+          "type": "integer"
+        },
+        "token_type": {
+          "default": "bearer",
+          "title": "Token Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "access_token",
+        "expires_in"
+      ],
+      "title": "TokenResponse",
+      "type": "object"
+    },
+    "TraceKind": {
+      "enum": [
+        "tool_call",
+        "llm_call",
+        "decision"
+      ],
+      "title": "TraceKind",
+      "type": "string"
+    },
+    "TraceRecord": {
+      "description": "One line in traces/<run_id>.jsonl (Guide \u00a72.3). Full input/output so runs can be replayed.",
+      "properties": {
+        "agent": {
+          "title": "Agent",
+          "type": "string"
+        },
+        "cache_hit": {
+          "default": false,
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "input": {
+          "default": null,
+          "title": "Input"
+        },
+        "kind": {
+          "$ref": "#/$defs/TraceKind"
+        },
+        "latency_ms": {
+          "default": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "output": {
+          "default": null,
+          "title": "Output"
+        },
+        "parent_step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Step"
+        },
+        "retries": {
+          "default": 0,
+          "title": "Retries",
+          "type": "integer"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "step_id": {
+          "title": "Step Id",
+          "type": "integer"
+        },
+        "tokens_in": {
+          "default": 0,
+          "title": "Tokens In",
+          "type": "integer"
+        },
+        "tokens_out": {
+          "default": 0,
+          "title": "Tokens Out",
+          "type": "integer"
+        },
+        "tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "step_id",
+        "agent",
+        "kind",
+        "ts"
+      ],
+      "title": "TraceRecord",
+      "type": "object"
+    },
+    "ValidateRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 5000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "text"
+      ],
+      "title": "ValidateRequest",
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Output of M11 (Guide \u00a72.3). Produced by deterministic code, never by a model.",
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "gates": {
+          "$ref": "#/$defs/Gates"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "missing_dimensions": {
+          "items": {
+            "$ref": "#/$defs/Dimension"
+          },
+          "title": "Missing Dimensions",
+          "type": "array"
+        },
+        "reasons": {
+          "description": "Plain-language why, in order",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Weighted 0..100; null when a gate decided first",
+          "title": "Score"
+        },
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/DimensionScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "stability": {
+          "$ref": "#/$defs/Stability"
+        },
+        "thresholds": {
+          "$ref": "#/$defs/Thresholds"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "versions": {
+          "$ref": "#/$defs/Versions"
+        },
+        "weakest_dimension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "weights": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Dimension"
+          },
+          "title": "Weights",
+          "type": "object"
+        },
+        "what_would_make_go": {
+          "items": {
+            "$ref": "#/$defs/WhatIfSuggestion"
+          },
+          "title": "What Would Make Go",
+          "type": "array"
+        }
+      },
+      "required": [
+        "idea_id",
+        "version",
+        "run_id",
+        "verdict",
+        "stability",
+        "score",
+        "confidence",
+        "gates",
+        "weights",
+        "thresholds",
+        "scores",
+        "sensitivity",
+        "versions"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    },
+    "VerdictLabel": {
+      "enum": [
+        "GO",
+        "PIVOT",
+        "NO-GO",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "title": "VerdictLabel",
+      "type": "string"
+    },
+    "VerdictRequest": {
+      "additionalProperties": false,
+      "description": "M3 -> M11 POST /verdict.",
+      "properties": {
+        "gate_inputs": {
+          "$ref": "#/$defs/GateInputs"
+        },
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "rubrics_version": {
+          "default": "",
+          "title": "Rubrics Version",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/DimensionScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "weights": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/Dimension"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Override the goal preset; must add to 100",
+          "title": "Weights"
+        }
+      },
+      "required": [
+        "idea_id",
+        "version",
+        "run_id",
+        "goal",
+        "scores",
+        "gate_inputs"
+      ],
+      "title": "VerdictRequest",
+      "type": "object"
+    },
+    "Versions": {
+      "properties": {
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "profile_weights": {
+          "default": "",
+          "title": "Profile Weights",
+          "type": "string"
+        },
+        "prompts": {
+          "default": "",
+          "title": "Prompts",
+          "type": "string"
+        },
+        "rubrics": {
+          "default": "",
+          "title": "Rubrics",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine"
+      ],
+      "title": "Versions",
+      "type": "object"
+    },
+    "WhatIfChange": {
+      "additionalProperties": false,
+      "description": "A hypothetical change. `kind` is \"score\" (a dimension moves) or \"hours\" (more build hours).",
+      "properties": {
+        "dimension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "pattern": "^(score|hours)$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "new_value": {
+          "minimum": 0,
+          "title": "New Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "new_value"
+      ],
+      "title": "WhatIfChange",
+      "type": "object"
+    },
+    "WhatIfRequest": {
+      "description": "M11 POST /whatif: recompute a verdict with hypothetical changes applied.",
+      "properties": {
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/WhatIfChange"
+          },
+          "minItems": 1,
+          "title": "Changes",
+          "type": "array"
+        },
+        "request": {
+          "$ref": "#/$defs/VerdictRequest"
+        }
+      },
+      "required": [
+        "request",
+        "changes"
+      ],
+      "title": "WhatIfRequest",
+      "type": "object"
+    },
+    "WhatIfSuggestion": {
+      "properties": {
+        "change": {
+          "title": "Change",
+          "type": "string"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/WhatIfChange"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "new_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "New Score"
+        },
+        "new_stability": {
+          "$ref": "#/$defs/Stability"
+        },
+        "new_verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "change",
+        "changes",
+        "new_score",
+        "new_verdict",
+        "new_stability"
+      ],
+      "title": "WhatIfSuggestion",
+      "type": "object"
+    }
+  },
+  "title": "IdeaValidatorContracts"
+}

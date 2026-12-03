@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "caller": {
+      "default": "unknown",
+      "description": "Which module asked, for traces and budgets",
+      "title": "Caller",
+      "type": "string"
+    },
+    "params": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Params",
+      "type": "object"
+    },
+    "url": {
+      "pattern": "^https://",
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url"
+  ],
+  "title": "FetchRequest",
+  "type": "object"
+}

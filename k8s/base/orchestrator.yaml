@@ -1,0 +1,65 @@
+# M3 orchestrator. One replica in Phase 1: runs execute as in-process tasks and are resumed from Postgres after a restart.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  labels: { app: orchestrator, part-of: idea-validator }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate   # the traces volume is ReadWriteOnce
+  selector:
+    matchLabels: { app: orchestrator }
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+        part-of: idea-validator
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: orchestrator
+          image: orchestrator
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL, optional: false } }
+            - { name: KB_URL, value: "http://kb:8000" }
+            - { name: VALIDATORS_URL, value: "http://validators:8000" }
+            - { name: VERDICT_URL, value: "http://verdict:8000" }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; Phase 3 sets them from `kubectl top` measurements
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - name: traces
+          persistentVolumeClaim: { claimName: traces }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: orchestrator, labels: { app: orchestrator } }
+spec:
+  selector: { app: orchestrator }
+  ports: [{ name: http, port: 8000, targetPort: http }]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: traces }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }

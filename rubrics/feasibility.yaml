@@ -1,0 +1,12 @@
+dimension: feasibility
+version: 1
+scale: 0-5
+anchors:
+  5: "Fits the student's hours, skills and compute with a large margin (2x or more)."
+  4: "Fits with a comfortable margin (about 1.5x)."
+  3: "Fits, but with little margin or one missing skill."
+  2: "Tight: needs most of the available hours or several new skills."
+  1: "Probably does not fit the available hours or compute."
+  0: "Clearly impossible for this student."
+features: [estimated_hours, available_hours, missing_skills]
+output_schema: score, confidence, evidence_ids, reason

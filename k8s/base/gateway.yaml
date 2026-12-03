@@ -1,0 +1,69 @@
+# M1 API gateway. initContainer applies DB migrations (idempotent) before the app starts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  labels: { app: gateway, part-of: idea-validator }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: gateway }
+  template:
+    metadata:
+      labels:
+        app: gateway
+        part-of: idea-validator
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      initContainers:
+        - name: migrate
+          image: gateway
+          command: ["python", "-m", "ideadb.migrate"]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+      containers:
+        - name: gateway
+          image: gateway
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL, optional: false } }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: JWT_SECRET, optional: false } }
+            - { name: ORCHESTRATOR_URL, value: "http://orchestrator:8000" }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; Phase 3 sets them from `kubectl top` measurements
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: traces, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gateway, labels: { app: gateway } }
+spec:
+  selector: { app: gateway }
+  ports: [{ name: http, port: 8000, targetPort: http }]

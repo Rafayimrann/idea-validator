@@ -1,0 +1,60 @@
+# M9 validation agents (four scorers). Rubrics come from the rubrics ConfigMap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: validators
+  labels: { app: validators, part-of: idea-validator }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: validators }
+  template:
+    metadata:
+      labels:
+        app: validators
+        part-of: idea-validator
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: validators
+          image: validators
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - name: SCORER_BACKEND
+              valueFrom: { configMapKeyRef: { name: app-config, key: SCORER_BACKEND } }
+            - { name: RUBRICS_DIR, value: "/app/rubrics" }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; Phase 3 sets them from `kubectl top` measurements
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+            - { name: rubrics, mountPath: /app/rubrics, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: traces, emptyDir: {} }
+        - name: rubrics
+          configMap: { name: rubrics }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: validators, labels: { app: validators } }
+spec:
+  selector: { app: validators }
+  ports: [{ name: http, port: 8000, targetPort: http }]

@@ -1,0 +1,37 @@
+# M11 Verdict Engine rules. Mounted into the verdict pod as the `verdict-config` ConfigMap.
+# Any change here is a new engine/weights version: bump the version strings and re-run the tests.
+engine_version: m11@v1
+weights_version: w1
+
+thresholds:
+  T_go: 70        # GO needs score >= T_go and no floor breach
+  T_no: 50        # below T_no is NO-GO; between is PIVOT
+  floor: 1.5      # applies to the first five dimensions (not learning)
+
+confidence:
+  min: 0.5            # below this the engine abstains: INSUFFICIENT_EVIDENCE
+  mean_weight: 0.7    # 0.7 x mean dimension confidence
+  source_weight: 0.3  # + 0.3 x min(1, n_sources / source_cap)
+  source_cap: 5
+
+gates:
+  evidence:
+    min_sources: 3
+    min_platforms: 2
+  duplicate:
+    min_differentiation: 3   # a duplicate is allowed if differentiation >= this
+
+sensitivity:
+  weight_delta: 0.2   # each weight moved up and down by 20% (difference shared by the others)
+  score_delta: 1.0    # the least confident score moved up and down by one point
+
+whatif:
+  step: 0.5           # score changes are searched in steps of 0.5
+  max_suggestions: 3
+  max_pair_delta: 3.0 # total change allowed when no single-dimension change works
+
+# Weights per goal (Description §5.3). Each row must add to 100.
+weights:
+  startup:        {demand_pain: 25, competition: 20, differentiation: 20, feasibility: 15, risk: 15, learning: 5}
+  portfolio:      {demand_pain: 15, competition: 15, differentiation: 15, feasibility: 25, risk: 10, learning: 20}
+  course_project: {demand_pain: 10, competition: 10, differentiation: 15, feasibility: 35, risk: 10, learning: 20}

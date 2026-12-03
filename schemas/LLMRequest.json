@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "LLMMessage": {
+      "properties": {
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "LLMMessage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Every hosted-model call goes through M5 (the only module with internet access).",
+  "properties": {
+    "caller": {
+      "default": "unknown",
+      "title": "Caller",
+      "type": "string"
+    },
+    "json_schema": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "When set, the reply must be JSON matching this schema",
+      "title": "Json Schema"
+    },
+    "max_tokens": {
+      "default": 2000,
+      "maximum": 64000,
+      "minimum": 1,
+      "title": "Max Tokens",
+      "type": "integer"
+    },
+    "messages": {
+      "items": {
+        "$ref": "#/$defs/LLMMessage"
+      },
+      "minItems": 1,
+      "title": "Messages",
+      "type": "array"
+    },
+    "system": {
+      "title": "System",
+      "type": "string"
+    }
+  },
+  "required": [
+    "system",
+    "messages"
+  ],
+  "title": "LLMRequest",
+  "type": "object"
+}

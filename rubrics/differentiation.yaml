@@ -1,0 +1,12 @@
+dimension: differentiation
+version: 1
+scale: 0-5
+anchors:
+  5: "A clear gap that no existing product addresses, supported by complaints or missing features."
+  4: "A meaningful difference (segment, workflow or price) that existing products do not cover well."
+  3: "Some difference, but competitors could copy it easily."
+  2: "Small differences only (UI, branding)."
+  1: "Almost the same as an existing product."
+  0: "A renamed copy of an existing product."
+features: [max_similarity, duplicate_product]
+output_schema: score, confidence, evidence_ids, reason

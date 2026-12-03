@@ -1,0 +1,96 @@
+# Runs on every pull request and on main. Make these jobs required checks on `main`
+# (Settings -> Branches -> Branch protection): lint, test, ui, docker.
+name: pr-checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint (ruff + mypy + schemas)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - name: JSON schemas match the Pydantic contracts
+        run: python -m contracts.export_schemas --check
+
+  test:
+    name: test (pytest, incl. verdict engine and DB)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env: { POSTGRES_USER: idea, POSTGRES_PASSWORD: idea, POSTGRES_DB: idea_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U idea -d idea_test" --health-interval 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://idea:idea@localhost:5432/idea_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt
+      - name: Verdict engine unit tests (every gate, threshold edge, sensitivity, what-if)
+        run: pytest services/verdict
+      - name: All other tests
+        run: pytest libs jobs services --ignore=services/verdict
+
+  ui:
+    name: ui (types, component tests, build)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/ui } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: services/ui/package-lock.json }
+      - run: npm ci
+      - name: TypeScript types match schemas/
+        run: npm run check:types
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: docker build (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: gateway, file: services/gateway/Dockerfile }
+          - { image: orchestrator, file: services/orchestrator/Dockerfile }
+          - { image: verdict, file: services/verdict/Dockerfile }
+          - { image: validators, file: services/validators/Dockerfile }
+          - { image: tools, file: services/tools/Dockerfile }
+          - { image: kb, file: services/kb/Dockerfile }
+          - { image: scouts, file: services/scouts/Dockerfile }
+          - { image: ingestion, file: jobs/ingestion/Dockerfile }
+          - { image: ui, file: services/ui/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build ${{ matrix.image }}:${{ github.sha }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          tags: ${{ matrix.image }}:${{ github.sha }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      # Phase 2: Trivy image scan + kubeconform manifest validation.

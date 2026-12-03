@@ -1,0 +1,65 @@
+# M5 tool layer: the only pod with internet egress (label egress: internet).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tools
+  labels: { app: tools, part-of: idea-validator }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: tools }
+  template:
+    metadata:
+      labels:
+        app: tools
+        egress: internet
+        part-of: idea-validator
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: tools
+          image: tools
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: REDIS_URL, value: "redis://redis:6379/0" }
+            - name: ANTHROPIC_API_KEY
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: ANTHROPIC_API_KEY, optional: true } }
+            - name: GITHUB_TOKEN
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: GITHUB_TOKEN, optional: true } }
+            - name: LLM_MODEL
+              valueFrom: { configMapKeyRef: { name: app-config, key: LLM_MODEL } }
+            - name: LLM_EFFORT
+              valueFrom: { configMapKeyRef: { name: app-config, key: LLM_EFFORT } }
+            - name: USER_AGENT
+              valueFrom: { configMapKeyRef: { name: app-config, key: USER_AGENT } }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; Phase 3 sets them from `kubectl top` measurements
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: traces, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: tools, labels: { app: tools } }
+spec:
+  selector: { app: tools }
+  ports: [{ name: http, port: 8000, targetPort: http }]

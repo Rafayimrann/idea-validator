@@ -1,0 +1,67 @@
+{
+  "additionalProperties": false,
+  "description": "Numbers M11's hard gates need besides the six scores (Description \u00a75.2).\n\nComputed in code by M9 from the evidence and the profile, never by a model.",
+  "properties": {
+    "available_hours": {
+      "minimum": 0,
+      "title": "Available Hours",
+      "type": "number"
+    },
+    "duplicate_evidence_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duplicate Evidence Id"
+    },
+    "duplicate_product": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duplicate Product"
+    },
+    "estimated_hours": {
+      "minimum": 0,
+      "title": "Estimated Hours",
+      "type": "number"
+    },
+    "n_platforms": {
+      "description": "Distinct platforms among those sources",
+      "minimum": 0,
+      "title": "N Platforms",
+      "type": "integer"
+    },
+    "n_sources": {
+      "description": "Independent sources (distinct cards), see DDR 0001",
+      "minimum": 0,
+      "title": "N Sources",
+      "type": "integer"
+    },
+    "risk_blockers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Risk Blockers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "n_sources",
+    "n_platforms",
+    "estimated_hours",
+    "available_hours"
+  ],
+  "title": "GateInputs",
+  "type": "object"
+}

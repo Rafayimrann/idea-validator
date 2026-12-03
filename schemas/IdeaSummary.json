@@ -1,0 +1,43 @@
+{
+  "$defs": {
+    "IdeaSource": {
+      "enum": [
+        "own",
+        "generated"
+      ],
+      "title": "IdeaSource",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "idea_id": {
+      "title": "Idea Id",
+      "type": "string"
+    },
+    "latest_version": {
+      "title": "Latest Version",
+      "type": "integer"
+    },
+    "source": {
+      "$ref": "#/$defs/IdeaSource"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "idea_id",
+    "title",
+    "source",
+    "latest_version",
+    "created_at"
+  ],
+  "title": "IdeaSummary",
+  "type": "object"
+}
