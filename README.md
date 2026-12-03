@@ -5,7 +5,7 @@ sources into a knowledge base, scores an idea on six dimensions with evidence, a
 **verdict engine** (not a language model) returns **GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE**,
 with the evidence behind it, how stable it is, and what would make it GO.
 
-CS4032 Software Construction and Development, semester project. **Status: Phase 1 (walking skeleton).**
+CS4032 Software Construction and Development, semester project. **Status: Phase 1 complete (A).**
 
 ## Architecture (Phase 1)
 
