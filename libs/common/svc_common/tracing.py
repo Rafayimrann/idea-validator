@@ -126,7 +126,7 @@ class Tracer:
         if not p.exists():
             return 0
         last = 0
-        with p.open() as f:
+        with p.open(encoding="utf-8") as f:
             for line in f:
                 try:
                     last = max(last, int(json.loads(line)["step_id"]))
@@ -164,7 +164,7 @@ class Tracer:
             if path is not None:
                 try:
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    with path.open("a") as f:
+                    with path.open("a", encoding="utf-8") as f:
                         f.write(line + "\n")
                 except OSError:
                     log.exception("could not write trace file")
@@ -178,4 +178,5 @@ def read_trace(run_id: str, trace_dir: str | None = None) -> list[TraceRecord]:
     p = Path(trace_dir or os.environ.get("TRACE_DIR", "traces")) / f"{run_id}.jsonl"
     if not p.exists():
         return []
-    return [TraceRecord.model_validate_json(line) for line in p.read_text().splitlines() if line.strip()]
+    lines = p.read_text(encoding="utf-8").splitlines()
+    return [TraceRecord.model_validate_json(line) for line in lines if line.strip()]

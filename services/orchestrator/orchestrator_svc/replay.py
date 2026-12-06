@@ -87,7 +87,7 @@ class ReplayReport:
 
 def load_records(run_id: str, file: str | None = None) -> list[TraceRecord]:
     if file:
-        text = Path(file).read_text()
+        text = Path(file).read_text(encoding="utf-8")
         return [TraceRecord.model_validate_json(line) for line in text.splitlines() if line.strip()]
     url = os.environ.get("TRACE_URL")
     if url:

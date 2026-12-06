@@ -36,7 +36,7 @@ def main() -> int:
     out = Path(args.out)
     files = render()
     if args.check:
-        stale = [n for n, c in files.items() if not (out / n).exists() or (out / n).read_text() != c]
+        stale = [n for n, c in files.items() if not (out / n).exists() or (out / n).read_text(encoding="utf-8") != c]
         extra = {p.name for p in out.glob("*.json")} - set(files)
         if stale or extra:
             print(f"schemas/ out of date: {sorted(stale) + sorted(extra)}", file=sys.stderr)
@@ -49,7 +49,7 @@ def main() -> int:
         if old.name not in files:
             old.unlink()
     for name, content in files.items():
-        (out / name).write_text(content)
+        (out / name).write_text(content, encoding="utf-8")
     print(f"wrote {len(files)} files to {out}/")
     return 0
 

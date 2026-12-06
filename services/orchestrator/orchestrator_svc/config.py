@@ -50,4 +50,4 @@ class Budgets:
     @classmethod
     def load(cls, path: str | Path | None = None) -> "Budgets":
         p = Path(path) if path else Path(os.environ.get("BUDGETS_CONFIG") or DEFAULT_PATH)
-        return cls.from_dict(yaml.safe_load(p.read_text()))
+        return cls.from_dict(yaml.safe_load(p.read_text(encoding="utf-8")))

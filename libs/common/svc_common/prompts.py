@@ -42,12 +42,12 @@ class Registry:
 
 def load(directory: str | Path | None = None) -> Registry:
     d = Path(directory) if directory else Path(os.environ.get("PROMPTS_DIR") or DEFAULT_DIR)
-    index = yaml.safe_load((d / "index.yaml").read_text())
+    index = yaml.safe_load((d / "index.yaml").read_text(encoding="utf-8"))
     prompts: dict[str, Prompt] = {}
     # name@vN.yaml in the repository; name_vN.yaml in a Kubernetes ConfigMap, whose keys cannot
     # contain "@" (scripts/deploy.sh renames them).
     for f in sorted(p for p in d.glob("*.yaml") if p.name != "index.yaml"):
-        raw = yaml.safe_load(f.read_text())
+        raw = yaml.safe_load(f.read_text(encoding="utf-8"))
         if f.stem not in (raw["id"], raw["id"].replace("@", "_")):
             raise ValueError(f"{f.name}: id {raw['id']} does not match the file name")
         prompts[raw["id"]] = Prompt(id=raw["id"], system=raw["system"], user=raw["user"])
