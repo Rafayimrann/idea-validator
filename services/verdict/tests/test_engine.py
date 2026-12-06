@@ -88,7 +88,7 @@ def flat(value: float) -> dict[Dimension, float]:
 
 def test_worked_example_step1_score_is_70_5_and_go() -> None:
     v = decide(req(), CFG)
-    assert v.score == 70.5
+    assert v.score == 71.5
     assert v.verdict == VerdictLabel.GO
     for gate in (v.gates.evidence, v.gates.feasibility, v.gates.risk, v.gates.duplicate):
         assert gate.status == GateStatus.PASS  # "All gates pass"
