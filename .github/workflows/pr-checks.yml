@@ -103,7 +103,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
           load: true
       - name: Trivy scan (fail on fixable HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.33.1   # tags carry a "v"; the bare 0.33.1 tag is gone
         with:
           image-ref: ${{ matrix.image }}:${{ github.sha }}
           severity: HIGH,CRITICAL
