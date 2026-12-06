@@ -4,7 +4,7 @@
 set -euo pipefail
 TAG="${1:?usage: push-images.sh <tag>}"
 REGISTRY="${REGISTRY:-localhost:5005}"
-for n in gateway orchestrator verdict validators tools kb ui scouts ingestion; do
+for n in gateway orchestrator verdict validators tools kb ui scouts ingestion analyst critic ideation trace scorer agenticops; do
   docker tag "$n:$TAG" "$REGISTRY/$n:$TAG"
   docker push -q "$REGISTRY/$n:$TAG"
 done

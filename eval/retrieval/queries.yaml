@@ -3,66 +3,155 @@
 # `python eval/retrieval/run_eval.py --suggest` to see candidates, open their URLs, and decide yourself.
 # Write these BEFORE tuning retrieval and do not change them to make a method look better.
 # Phase 1 baseline: vector-only search. Phase 2: hybrid + rerank, measured on the same file.
+# Relevance rule: a product/project that matches the query, or a post about building one.
+# General discussions (Ask HN threads) are not relevant even if on-topic.
 version: 1
 k: 5
 queries:
   - id: q01
     text: personal budgeting app that tracks expenses
-    relevant: []
+    relevant:
+      - card_29283edb2e62  # iOS budget app since 2011
+      - card_8a0f82dc72ef  # Aurum, personal finance with budgets
+      - card_2b38ae5ff7c2  # helius-finance-tracker
+      - card_5677635063c2  # FlyBudget
+      - card_e2bfad5bfae6  # thrifty, income and expenses tracker
+      - card_ed6a9613e87a  # Actual Budget iOS client
+      - card_1b2115385048  # moneymatter
+      - card_e79794e6c63a  # XPENC
+      - card_4aaf7e4989b3  # FiTui, terminal expense tracker
+      - card_50132807e481  # Pulse Local, Mac budgeting app
+      - card_a1edfe2e3f57  # BudgetBudy
+      - card_e3caf4d78792  # Inpenso, iOS expense tracker
   - id: q02
     text: self-hosted alternative to a popular SaaS tool
-    relevant: []
+    relevant:
+      - card_7cb4746f050d  # kaneo, self-hostable project management
+      - card_02bf17036a59  # open-net-worth, "self-hosted alternative to ..."
+      - card_2cf4396f380a  # self-hosted Google Forms alternative
+      - card_581ab080ebe3  # shopnex, open-source Shopify alternative
+      - card_8e3827c106da  # saasmail, self-hosted email server
   - id: q03
     text: open source note taking app with local-first sync
-    relevant: []
+    relevant:
+      - card_5f34973eeeae  # surf, local AI notebooks
+      - card_9ad2b6a6248a  # Deta Surf, open source local-first notebook
   - id: q04
     text: AI coding agent that writes and reviews pull requests
-    relevant: []
+    relevant:
+      - card_b111224d42c0  # agent-orchestrator, task to merged PR
+      - card_8871aae8ca0b  # Haystack, review pull requests
+      - card_5730e3e31632  # FuXi, terminal coding agent
+      - card_5ad23f0e2e10  # qwen-code, terminal coding agent
   - id: q05
     text: tool to monitor and reduce cloud or LLM API costs
-    relevant: []
+    relevant:
+      - card_7366ec388a65  # rtk, cuts LLM token use 60-90%
+      - card_25514668e5a0  # codeburn, tracks AI token usage and cost
+      - card_39ff6269de82  # Price Per Token, LLM API pricing
+      - card_0d3351b462d5  # Mcp2cli, 96-99% fewer tokens
   - id: q06
     text: language learning or flashcard app for students
-    relevant: []
+    relevant:
+      - card_e6f8ff1c9e8d  # Echo-Loop, English listening with spaced review
+      - card_8245053252c3  # open-source platform for learning Japanese
+      - card_279956d0c772  # learn-faster-kit, spaced repetition
+      - card_69b69829440b  # language practice app (Danish)
+      - card_11e4baa6cfd0  # engram, FSRS-scheduled memory
   - id: q07
     text: privacy-focused analytics without cookies
-    relevant: []
+    relevant:
+      - card_548d49b5b369  # choosing a SaaS vs self-hosted analytics stack
   - id: q08
     text: password manager or secrets management
-    relevant: []
+    relevant:
+      - card_90c82b31fd42  # Lockenv, encrypted secrets for Git
+      - card_d21f1a8b9e5f  # Agent Vault, credential vault
+      - card_8270cec3530d  # Rowel, on-device secrets manager
+      - card_619e362a2992  # Bramble, local-first password manager
   - id: q09
     text: e-commerce store builder for small sellers
-    relevant: []
+    relevant:
+      - card_e9f7502ba3a6  # openstore-dz, e-commerce for small businesses
+      - card_bb7618687968  # multi-shop e-commerce platform
   - id: q10
     text: fitness or workout tracking
-    relevant: []
+    relevant:
+      - card_f7790735b5a3  # ironm, AI fitness coach
+      - card_17fa751d83a0  # GymMane, offline gym log
+      - card_30d7af527798  # workout-cool
+      - card_1cb06e34390e  # wingfit
+      - card_e39a7a8c3688  # SparkyFitness
+      - card_6a5d34e7cef5  # building a workout tracker (dev.to)
+      - card_2963b1203086  # openGym
+      - card_2138a89605a1  # fud-ai, calorie and workout tracker
+      - card_985e2e4c1c42  # lyftr, self-hosted fitness tracker
   - id: q11
     text: invoice and accounting software for freelancers
-    relevant: []
+    relevant:
+      - card_129164120cf1  # TaxHacker, AI accounting (receipts, invoices)
+      - card_8b96be7df1fa  # hledger kit for self-employed creators
   - id: q12
     text: database GUI or SQL client
-    relevant: []
+    relevant:
+      - card_3c51e04cf68c  # Duck-UI, browser SQL IDE
+      - card_a7bf4192b9e1  # Base, SQLite editor for macOS
+      - card_10bcadeda4e4  # Sqlit, TUI for SQL databases
   - id: q13
     text: browser extension that blocks distractions to help focus
-    relevant: []
+    relevant:
+      - card_6d494692e5e2  # blocks Shorts and Reels
+      - card_df16e53814bf  # FocusStream, distraction-free YouTube
+      - card_a2b76574cf2e  # daily.place, browser app to focus
   - id: q14
     text: video editing or screen recording tool
-    relevant: []
+    relevant:
+      - card_49b8eb854ba0  # Ez FFmpeg, video editing in plain English
+      - card_02770e668f89  # snow-shot, screenshots and screen recording
+      - card_e9995f90e62d  # Palmier Pro, macOS video editor
+      - card_c9bd3a6e92df  # Concat, open-source CapCut alternative
+      - card_c87f26a2e858  # VidStudio, browser video editor
+      - card_7389aaf12b30  # openshorts, AI clip editor
   - id: q15
     text: chat with your documents using retrieval augmented generation
-    relevant: []
+    relevant:
+      - card_aa56794310da  # PageIndex, vectorless RAG
   - id: q16
     text: home automation or IoT dashboard
-    relevant: []
+    relevant:
+      - card_bab6665b209c  # home weather monitoring system
+      - card_d0c73a06b89a  # private home security camera system
   - id: q17
     text: terminal or command line productivity tool
-    relevant: []
+    relevant:
+      - card_ab52d9db9a64  # Runprompt
+      - card_215c51a4fbe4  # Doxx, terminal .docx viewer
+      - card_147c45627dbf  # Corgi, terminal multiplexer
+      - card_21f1df85e5a1  # tracker that lives in the terminal
+      - card_7366ec388a65  # rtk, CLI proxy
+      - card_5730e3e31632  # FuXi, terminal agent
   - id: q18
     text: game made by an indie developer
-    relevant: []
+    relevant:
+      - card_3e07cf69954a  # 3D game about a Nigerian childhood
+      - card_e9b0f73662eb  # Wonderhop, daily game
+      - card_4999f3a68b60  # small 2D game about an ant
+      - card_7e29f40edd2e  # tower defense game
+      - card_e402d5091ea8  # terminal idle factory game
+      - card_8aa4600caefc  # Gaming Couch, party game platform
+      - card_17c44f3e0801  # Homegames, game platform built over 8 years
   - id: q19
     text: job search or resume builder
-    relevant: []
+    relevant:
+      - card_d76c3a44a2f2  # prisma-ai, job hunting and resume co-pilot
+      - card_1fbf74e25475  # resume tailoring tool
+      - card_5da80e15cd01  # job-ops, application tracking
+      - card_5832a186367f  # Get HN Jobs
+      - card_12cf9b37a98e  # Jobs by Referral
+      - card_633d8031b56e  # HN Match Maker
+      - card_579b1cd27fdc  # tool to filter dead LinkedIn jobs
   - id: q20
     text: data visualization library for dashboards
-    relevant: []
+    relevant:
+      - card_ca8e6b9741fd  # ChartGPU, WebGPU charting library
+      - card_2e730334a267  # Flint, visualization language

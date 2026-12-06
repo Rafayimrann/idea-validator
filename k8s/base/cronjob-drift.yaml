@@ -1,0 +1,30 @@
+# M13 weekly drift report (data, verdict mix, scorer model mix, model-call errors). The report is in the job log.
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: drift }
+spec:
+  schedule: "23 4 * * 0"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        metadata: { labels: { app: drift, part-of: idea-validator } }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: drift
+              image: agenticops
+              command: ["python", "-m", "agenticops.drift", "--days", "30", "--out", "/app/results"]
+              env:
+                - name: DATABASE_URL
+                  valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL } }
+              resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 300m, memory: 384Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+              volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: work, mountPath: /app/results }]
+          volumes: [{ name: tmp, emptyDir: {} }, { name: work, emptyDir: {} }]

@@ -17,6 +17,12 @@ IMAGES=(
   "validators:services/validators/Dockerfile"
   "tools:services/tools/Dockerfile"
   "kb:services/kb/Dockerfile"
+  "analyst:services/analyst/Dockerfile"
+  "critic:services/critic/Dockerfile"
+  "ideation:services/ideation/Dockerfile"
+  "trace:services/trace/Dockerfile"
+  "scorer:services/scorer/Dockerfile"
+  "agenticops:services/agenticops/Dockerfile"
   "scouts:services/scouts/Dockerfile"
   "ingestion:jobs/ingestion/Dockerfile"
   "ui:services/ui/Dockerfile"
@@ -25,6 +31,8 @@ ONLY="${ONLY:-}"   # e.g. ONLY="gateway ui"
 
 args=()
 if [ -n "${EXTRA_CA:-}" ]; then args+=(--secret "id=extra_ca,src=$EXTRA_CA"); fi
+# OS_UPGRADE=0 skips the apt/apk security upgrade (only for networks whose proxy breaks the package mirrors)
+if [ -n "${OS_UPGRADE:-}" ]; then args+=(--build-arg "OS_UPGRADE=$OS_UPGRADE"); fi
 if [ -n "${HTTPS_PROXY:-}" ]; then
   args+=(--network host --build-arg "HTTPS_PROXY=$HTTPS_PROXY" --build-arg "HTTP_PROXY=${HTTP_PROXY:-$HTTPS_PROXY}"
          --build-arg "NO_PROXY=${NO_PROXY:-localhost}")

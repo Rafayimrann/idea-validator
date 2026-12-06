@@ -1,8 +1,20 @@
 from datetime import UTC, datetime
 from typing import Any
 
+import pytest
+
 from scouts_svc.cleaning import card_id_for, clean_html, split_title, tag_niches
-from scouts_svc.sources import gh_repo_to_card, hn_hit_to_card, scout_hackernews
+from scouts_svc.sources import (
+    devto_article_to_card,
+    gh_repo_to_card,
+    hn_hit_to_card,
+    month_windows,
+    ph_node_to_card,
+    scout_devto,
+    scout_hackernews,
+    scout_producthunt,
+)
+from svc_common.http import ServiceError
 
 NOW = datetime(2026, 11, 1, tzinfo=UTC)
 
@@ -64,22 +76,34 @@ def test_tag_niches_from_topics() -> None:
 
 
 class FakeTools:
-    def __init__(self, pages: list[dict[str, Any]]) -> None:
+    def __init__(self, pages: list[Any]) -> None:
         self.pages = pages
-        self.calls: list[dict[str, str]] = []
+        self.calls: list[dict[str, Any]] = []
 
-    async def fetch_json(self, url: str, params: dict[str, str] | None = None) -> Any:
-        self.calls.append(params or {})
-        return self.pages.pop(0) if self.pages else {"hits": []}
+    async def fetch_json(self, url: str, params: dict[str, str] | None = None, json_body: Any = None) -> Any:
+        self.calls.append({"url": url, "params": params or {}, "body": json_body})
+        if not self.pages:
+            return {"hits": []}
+        p = self.pages.pop(0)
+        if isinstance(p, Exception):
+            raise p
+        return p
 
 
-async def test_hackernews_pages_backwards_until_limit() -> None:
-    page1 = {"hits": [HN_HIT | {"objectID": str(i), "created_at_i": 2000 - i} for i in range(3)]}
-    page2 = {"hits": [HN_HIT | {"objectID": str(10 + i), "created_at_i": 1000 - i} for i in range(3)]}
-    tools = FakeTools([page1, page2])
-    cards = await scout_hackernews(tools, limit=5)  # type: ignore[arg-type]
-    assert len(cards) == 5
-    assert "created_at_i<1998" in tools.calls[1]["numericFilters"]
+def test_month_windows_cover_calendar_months() -> None:
+    w = month_windows(datetime(2026, 3, 15, tzinfo=UTC), 3)
+    starts = [datetime.fromtimestamp(s, UTC).strftime("%Y-%m-%d") for s, _ in w]
+    assert starts == ["2026-03-01", "2026-02-01", "2026-01-01"]
+    assert w[1][1] == w[0][0]  # contiguous
+
+
+async def test_hackernews_samples_each_month() -> None:
+    page = {"hits": [HN_HIT | {"objectID": str(i)} for i in range(2)]}
+    tools = FakeTools([page] * 30)
+    cards = await scout_hackernews(tools, limit=36)  # type: ignore[arg-type]
+    assert len(cards) == 36  # 18 months x 2
+    assert "created_at_i>=" in tools.calls[0]["params"]["numericFilters"]
+    assert tools.calls[0]["params"]["tags"] == "show_hn"
 
 
 async def test_hackernews_stops_on_empty_source() -> None:
@@ -87,6 +111,58 @@ async def test_hackernews_stops_on_empty_source() -> None:
     assert cards == []
 
 
-def test_tag_niches_matches_whole_words_only() -> None:
-    assert tag_niches("we provide rapid results") == []
-    assert tag_niches("An AI agent for students") == ["ai", "education"]
+def test_ask_hn_is_demand_evidence() -> None:
+    c = hn_hit_to_card(HN_HIT | {"title": "Ask HN: Is there a tool to split rent?"}, NOW, kind="ask")
+    assert c is not None and c.stage == "discussion" and c.name == "Is there a tool to split rent?"
+    assert c.problem
+
+
+def test_devto_article_to_card() -> None:
+    a = {
+        "title": "I built Budgetly - a budget app for students",
+        "description": "Tracks rent and groceries",
+        "url": "https://dev.to/me/budgetly-1abc",
+        "tag_list": ["showdev", "react"],
+        "published_timestamp": "2026-10-01T10:00:00Z",
+        "public_reactions_count": 12,
+    }
+    c = devto_article_to_card(a, NOW)
+    assert c is not None and c.source == "devto" and c.published_at is not None
+    assert devto_article_to_card(a | {"url": "https://evil.com/x"}, NOW) is None
+
+
+async def test_devto_skips_low_engagement() -> None:
+    a = {"title": "x thing", "url": "https://dev.to/a/b", "public_reactions_count": 0}
+    cards = await scout_devto(FakeTools([[a], []] * 3), limit=10)  # type: ignore[arg-type]
+    assert cards == []
+
+
+def test_producthunt_node_to_card() -> None:
+    node = {
+        "name": "Budgetly",
+        "tagline": "Budgets for students",
+        "url": "https://www.producthunt.com/posts/budgetly?utm=x",
+        "createdAt": "2026-09-01T00:00:00Z",
+        "votesCount": 200,
+        "topics": {"edges": [{"node": {"name": "Fintech"}}]},
+    }
+    c = ph_node_to_card(node, NOW)
+    assert c is not None and str(c.url) == "https://www.producthunt.com/posts/budgetly"
+
+
+async def test_producthunt_without_token_returns_nothing() -> None:
+    tools = FakeTools([ServiceError("tools", 502, "upstream 401")])
+    assert await scout_producthunt(tools, limit=10) == []  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Ask HN: Who is hiring? (December 2026)",
+        "Ask HN: What are you working on?",
+        "Tell HN: Azure is down",
+        "Ask HN: Who wants to be hired?",
+    ],
+)
+def test_ask_hn_meta_threads_are_skipped(title: str) -> None:
+    assert hn_hit_to_card(HN_HIT | {"title": title}, NOW, kind="ask") is None

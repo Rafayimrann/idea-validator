@@ -11,7 +11,11 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     pip install --no-cache-dir --prefix=/install libs/contracts libs/common services/scouts
 
 FROM python:3.12.16-slim
-RUN useradd --create-home --uid 10001 app && mkdir -p /app/traces && chown app /app/traces
+# Security fixes from Debian on top of the pinned base (Trivy fails the build on fixable HIGH/CRITICAL).
+ARG OS_UPGRADE=1
+RUN if [ "$OS_UPGRADE" = 1 ]; then apt-get update && apt-get upgrade -y --no-install-recommends \
+      && rm -rf /var/lib/apt/lists/*; fi \
+    && useradd --create-home --uid 10001 app && mkdir -p /app/traces && chown app /app/traces
 WORKDIR /app
 COPY --from=build /install /usr/local
 

@@ -17,13 +17,23 @@ class Embedder(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
 
 
+def _threads() -> int | None:
+    """ONNX starts one thread per host core by default. Under a Kubernetes CPU limit those threads are
+    throttled against each other and embedding gets many times slower, so k8s sets EMBED_THREADS to the
+    pod's CPU limit. Unset (Compose, local) means the library default."""
+    v = os.environ.get("EMBED_THREADS", "").strip()
+    return int(v) if v else None
+
+
 class FastEmbedder:
     name = "BAAI/bge-small-en-v1.5"
 
     def __init__(self, cache_dir: str | None = None) -> None:
         from fastembed import TextEmbedding
 
-        self._m = TextEmbedding(self.name, cache_dir=cache_dir or os.environ.get("FASTEMBED_CACHE_PATH"))
+        self._m = TextEmbedding(
+            self.name, cache_dir=cache_dir or os.environ.get("FASTEMBED_CACHE_PATH"), threads=_threads()
+        )
 
     def embed_passages(self, texts: list[str]) -> list[list[float]]:
         return [v.tolist() for v in self._m.passage_embed(texts)]
@@ -58,3 +68,43 @@ def make_embedder() -> Embedder:
     if kind == "hash":
         return HashEmbedder()
     return FastEmbedder()
+
+
+class Reranker(Protocol):
+    name: str
+
+    def score(self, query: str, texts: list[str]) -> list[float]: ...
+
+
+class CrossEncoderReranker:
+    """Cross-encoder: reads query and passage together, so it judges relevance better than comparing
+    two separate embeddings. Slower, so it only re-orders the top candidates."""
+
+    name = "Xenova/ms-marco-MiniLM-L-6-v2"
+
+    def __init__(self, cache_dir: str | None = None) -> None:
+        from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+        self._m = TextCrossEncoder(
+            self.name, cache_dir=cache_dir or os.environ.get("FASTEMBED_CACHE_PATH"), threads=_threads()
+        )
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        return [float(x) for x in self._m.rerank(query, texts)]
+
+
+class OverlapReranker:
+    """Word-overlap scorer for tests (no model download)."""
+
+    name = "overlap@v1"
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        q = set(re.findall(r"[a-z0-9]+", query.lower()))
+        return [len(q & set(re.findall(r"[a-z0-9]+", t.lower()))) / (len(q) or 1) for t in texts]
+
+
+def make_reranker() -> Reranker:
+    kind = os.environ.get("RERANKER", "cross-encoder")
+    if kind == "overlap":
+        return OverlapReranker()
+    return CrossEncoderReranker()

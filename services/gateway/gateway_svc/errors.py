@@ -15,3 +15,7 @@ class ConflictError(DomainError):
 
 class UnauthorizedError(DomainError):
     status = 401
+
+
+class InvalidInputError(DomainError):
+    status = 422

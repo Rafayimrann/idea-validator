@@ -13,3 +13,8 @@ data/raw
 traces
 docs
 k8s
+.jenkins-secrets
+eval/results/eval-*
+eval/results/tuning-*
+eval/results/drift-*
+models

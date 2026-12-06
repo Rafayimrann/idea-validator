@@ -3,7 +3,7 @@
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["services/ui", "**/migrations/versions"]
+extend-exclude = ["services/ui", "**/migrations/versions", "*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "RUF"]
@@ -20,7 +20,8 @@ ignore = [
 known-first-party = [
   "contracts", "svc_common", "ideadb",
   "verdict_svc", "gateway_svc", "orchestrator_svc", "tools_svc", "kb_svc",
-  "validators_svc", "scouts_svc", "ingestion_job",
+  "validators_svc", "scouts_svc", "ingestion_job", "analyst_svc", "critic_svc", "ideation_svc",
+  "trace_svc", "scorer_svc", "finetune", "agenticops",
 ]
 
 [tool.mypy]
@@ -29,15 +30,16 @@ strict = true
 warn_unused_ignores = false
 plugins = ["pydantic.mypy"]
 # Editable installs are not visible to mypy, so point it at each package's folder.
-mypy_path = "libs/contracts:libs/common:libs/db:services/verdict:services/gateway:services/orchestrator:services/tools:services/kb:services/validators:services/scouts:jobs/ingestion"
+mypy_path = "libs/contracts:libs/common:libs/db:services/verdict:services/gateway:services/orchestrator:services/tools:services/kb:services/validators:services/scouts:jobs/ingestion:services/analyst:services/critic:services/ideation:services/trace:services/agenticops:services/scorer:jobs/finetune"
 packages = [
   "contracts", "svc_common", "ideadb",
   "verdict_svc", "gateway_svc", "orchestrator_svc", "tools_svc", "kb_svc",
-  "validators_svc", "scouts_svc", "ingestion_job",
+  "validators_svc", "scouts_svc", "ingestion_job", "analyst_svc", "critic_svc", "ideation_svc",
+  "trace_svc", "agenticops", "scorer_svc", "finetune",
 ]
 
 [[tool.mypy.overrides]]
-module = ["pgvector.*", "fastembed.*", "argon2.*"]
+module = ["pgvector.*", "fastembed.*", "argon2.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

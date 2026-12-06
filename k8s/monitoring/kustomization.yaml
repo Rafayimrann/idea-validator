@@ -1,0 +1,14 @@
+# kubectl apply -k k8s/monitoring   (scripts/deploy.sh does this and creates the grafana-admin secret)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources: [monitoring.yaml]
+configMapGenerator:
+  - name: prometheus-config
+    files: [prometheus.yml, alerts.yml]
+  - name: grafana-datasource
+    files: [datasource.yml=grafana-datasource.yml]
+  - name: grafana-dashboard-providers
+    files: [dashboards.yml=grafana-dashboards.yml]
+  - name: grafana-dashboards
+    files: [idea-validator.json=dashboard-idea-validator.json]

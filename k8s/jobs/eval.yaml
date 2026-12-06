@@ -1,0 +1,29 @@
+# M13 eval harness as a Kubernetes Job: runs the labelled set through the gateway exactly as a student
+# would and compares with the committed baseline (eval/results/baseline.json, baked into the image).
+#   kubectl -n idea-validator delete job eval --ignore-not-found && kubectl apply -k k8s/.generated/eval
+#   kubectl -n idea-validator wait --for=condition=complete job/eval --timeout=3600s; kubectl -n idea-validator logs job/eval
+# Exit code 1 = regression against the baseline (Jenkins' nightly job fails on it).
+apiVersion: batch/v1
+kind: Job
+metadata: { name: eval }
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 5400
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: { labels: { app: eval, part-of: idea-validator } }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: eval
+          image: agenticops
+          command: ["python", "-m", "agenticops.harness", "--gateway", "http://gateway:8000", "--out", "/app/results",
+                    "--baseline", "/app/eval/results/baseline.json", "--concurrency", "2"]
+          env:
+            - { name: PYTHONUNBUFFERED, value: "1" }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: results, mountPath: /app/results }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: results, emptyDir: {} }]

@@ -17,6 +17,7 @@ spec:
       labels:
         app: kb
         part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
     spec:
       automountServiceAccountToken: false
       securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
@@ -25,6 +26,8 @@ spec:
           image: kb
           ports: [{ containerPort: 8000, name: http }]
           env:
+            - { name: TRACE_URL, value: "http://trace:8000" }
+            - { name: EMBED_THREADS, value: "1" }   # = the CPU limit below; more threads only throttle each other
             - name: DATABASE_URL
               valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL, optional: false } }
           readinessProbe:

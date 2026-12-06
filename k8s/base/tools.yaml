@@ -18,6 +18,7 @@ spec:
         app: tools
         egress: internet
         part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
     spec:
       automountServiceAccountToken: false
       securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
@@ -26,15 +27,22 @@ spec:
           image: tools
           ports: [{ containerPort: 8000, name: http }]
           env:
+            - { name: TRACE_URL, value: "http://trace:8000" }
             - { name: REDIS_URL, value: "redis://redis:6379/0" }
-            - name: ANTHROPIC_API_KEY
-              valueFrom: { secretKeyRef: { name: idea-secrets, key: ANTHROPIC_API_KEY, optional: true } }
+            - name: GROQ_API_KEY
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: GROQ_API_KEY, optional: true } }
+            - name: PRODUCTHUNT_TOKEN
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: PRODUCTHUNT_TOKEN, optional: true } }
             - name: GITHUB_TOKEN
               valueFrom: { secretKeyRef: { name: idea-secrets, key: GITHUB_TOKEN, optional: true } }
             - name: LLM_MODEL
               valueFrom: { configMapKeyRef: { name: app-config, key: LLM_MODEL } }
-            - name: LLM_EFFORT
-              valueFrom: { configMapKeyRef: { name: app-config, key: LLM_EFFORT } }
+            - name: LLM_RPM
+              valueFrom: { configMapKeyRef: { name: app-config, key: LLM_RPM } }
+            - name: LLM_TPM
+              valueFrom: { configMapKeyRef: { name: app-config, key: LLM_TPM } }
+            - name: LLM_REASONING_EFFORT
+              valueFrom: { configMapKeyRef: { name: app-config, key: LLM_REASONING_EFFORT, optional: true } }
             - name: USER_AGENT
               valueFrom: { configMapKeyRef: { name: app-config, key: USER_AGENT } }
           readinessProbe:

@@ -1,0 +1,8 @@
+# Prometheus config for docker compose (static targets; Kubernetes uses prometheus.yml with pod discovery).
+global: { scrape_interval: 15s }
+rule_files: [/etc/prometheus/alerts.yml]
+scrape_configs:
+  - job_name: idea-validator
+    static_configs:
+      - targets: [gateway:8000, orchestrator:8000, verdict:8000, validators:8000, tools:8000, kb:8000,
+                  analyst:8000, critic:8000, ideation:8000, trace:8000, scorer:8000]

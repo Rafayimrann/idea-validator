@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, api, getToken, setToken } from "./api";
 import { AuthForm } from "./components/AuthForm";
+import { DiscoverForm } from "./components/DiscoverForm";
+import { HistoryPage } from "./components/HistoryPage";
 import { IdeaForm } from "./components/IdeaForm";
 import { ProfileForm } from "./components/ProfileForm";
 import { RunView } from "./components/RunView";
 import type { IdeaSummary, Profile } from "./contracts";
 
-type Tab = "idea" | "profile";
+type Tab = "idea" | "discover" | "history" | "profile";
+
+const TABS: [Tab, string][] = [
+  ["idea", "Validate"],
+  ["discover", "Discover"],
+  ["history", "History"],
+  ["profile", "Profile"],
+];
 
 export function App() {
   const [loggedIn, setLoggedIn] = useState(() => getToken() !== null);
@@ -24,6 +33,22 @@ export function App() {
     setRunId(null);
   }, []);
 
+  const reloadIdeas = useCallback(() => {
+    api
+      .ideas()
+      .then(setIdeas)
+      .catch(() => setIdeas([]));
+  }, []);
+
+  const openRun = useCallback(
+    (id: string, where: Tab = "idea") => {
+      setRunId(id);
+      setTab(where);
+      reloadIdeas();
+    },
+    [reloadIdeas],
+  );
+
   useEffect(() => {
     if (!loggedIn) return;
     api
@@ -34,8 +59,8 @@ export function App() {
         if (err instanceof ApiError && err.status === 404) setTab("profile");
       })
       .finally(() => setProfileLoaded(true));
-    api.ideas().then(setIdeas).catch(() => setIdeas([]));
-  }, [loggedIn, logout]);
+    reloadIdeas();
+  }, [loggedIn, logout, reloadIdeas]);
 
   return (
     <div className="app">
@@ -43,12 +68,15 @@ export function App() {
         <h1>Idea Validator</h1>
         {loggedIn && (
           <nav>
-            <button className={tab === "idea" ? "tab active" : "tab"} onClick={() => setTab("idea")}>
-              Validate
-            </button>
-            <button className={tab === "profile" ? "tab active" : "tab"} onClick={() => setTab("profile")}>
-              Profile
-            </button>
+            {TABS.map(([t, label]) => (
+              <button
+                key={t}
+                className={tab === t ? "tab active" : "tab"}
+                onClick={() => setTab(t)}
+              >
+                {label}
+              </button>
+            ))}
             <button className="link" onClick={logout}>
               Log out
             </button>
@@ -70,28 +98,50 @@ export function App() {
 
         {loggedIn && profileLoaded && tab === "idea" && (
           <>
-            {!profile && <p className="error">Save your profile first: verdicts depend on your hours and skills.</p>}
+            {!profile && (
+              <p className="error">
+                Save your profile first: verdicts depend on your hours and
+                skills.
+              </p>
+            )}
             <IdeaForm
               disabled={!profile}
               onSubmit={async (b) => {
                 const r = await api.validate(b);
-                setRunId(r.run_id);
-                api.ideas().then(setIdeas).catch(() => undefined);
+                openRun(r.run_id);
               }}
             />
-            {runId && <RunView runId={runId} />}
-            {ideas.length > 0 && (
-              <div className="card">
-                <h3>Your ideas</h3>
-                <ul>
-                  {ideas.map((i) => (
-                    <li key={i.idea_id}>
-                      {i.title} <span className="muted">· v{i.latest_version}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {runId && <RunView runId={runId} onOpenRun={(id) => openRun(id)} />}
+          </>
+        )}
+
+        {loggedIn && profileLoaded && tab === "discover" && (
+          <>
+            {!profile && (
+              <p className="error">
+                Save your profile first: ideas are fitted to your hours and
+                skills.
+              </p>
             )}
+            <DiscoverForm
+              disabled={!profile}
+              onSubmit={async (b) => {
+                const r = await api.discover(b);
+                openRun(r.run_id, "discover");
+              }}
+            />
+            {runId && (
+              <RunView runId={runId} onOpenRun={(id) => openRun(id, "idea")} />
+            )}
+          </>
+        )}
+
+        {loggedIn && profileLoaded && tab === "history" && (
+          <>
+            <HistoryPage
+              ideas={ideas}
+              onOpenRun={(id) => openRun(id, "idea")}
+            />
           </>
         )}
       </main>

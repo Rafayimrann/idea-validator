@@ -1,5 +1,6 @@
 # secrets
 .env
+.jenkins-secrets/
 *.pem
 kubeconfig*
 # python
@@ -19,5 +20,13 @@ traces/
 data/raw/
 eval/results/*.json
 !eval/results/.gitkeep
+!eval/results/baseline.json
+eval/results/*.md
+!eval/results/README.md
+dump.rdb
 k8s/.generated/
 *.tsbuildinfo
+
+# fine-tuned model files (too big for git; see jobs/finetune/README.md)
+models/*
+!models/.gitkeep

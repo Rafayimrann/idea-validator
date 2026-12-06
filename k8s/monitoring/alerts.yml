@@ -1,0 +1,27 @@
+# Alert rules (visible on Prometheus' Alerts page and in Grafana).
+groups:
+  - name: idea-validator
+    rules:
+      - alert: HighServerErrorRate
+        expr: sum by (service) (rate(http_requests_total{status=~"5.."}[5m])) / sum by (service) (rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "{{ $labels.service }}: more than 5% of requests fail" }
+      - alert: ModelCallsFailing
+        expr: sum(rate(llm_calls_total{outcome!="ok"}[10m])) / sum(rate(llm_calls_total[10m])) > 0.2
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "More than 20% of model calls fail: scorers are falling back to the heuristic" }
+      - alert: RunsFailing
+        expr: sum(increase(orchestrator_runs_total{status="FAILED"}[30m])) > 3
+        labels: { severity: warning }
+        annotations: { summary: "More than 3 runs failed in 30 minutes" }
+      - alert: InjectionSpike
+        expr: sum(increase(tool_injections_removed_total[1h])) > 20
+        labels: { severity: info }
+        annotations: { summary: "Many instruction-like passages stripped from fetched pages in the last hour" }
+      - alert: FineTunedScorerFallingBack
+        expr: sum(rate(scorer_calls_total{answered_by!="finetuned"}[30m])) / sum(rate(scorer_calls_total[30m])) > 0.5
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "M10: more than half of scoring calls are not answered by the fine-tuned model (model missing or failing)" }

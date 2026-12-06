@@ -1,7 +1,13 @@
 import { useState, type FormEvent } from "react";
 import type { ValidateRequest } from "../contracts";
 
-export function IdeaForm({ onSubmit, disabled }: { onSubmit: (b: ValidateRequest) => Promise<void>; disabled?: boolean }) {
+export function IdeaForm({
+  onSubmit,
+  disabled,
+}: {
+  onSubmit: (b: ValidateRequest) => Promise<void>;
+  disabled?: boolean;
+}) {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -25,13 +31,31 @@ export function IdeaForm({ onSubmit, disabled }: { onSubmit: (b: ValidateRequest
       <h2>Validate an idea</h2>
       <label>
         Title
-        <input required minLength={3} maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input
+          required
+          minLength={3}
+          maxLength={200}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
       </label>
       <label>
-        Describe it: who is it for, what problem does it solve, what would you build?
-        <textarea required minLength={10} maxLength={5000} rows={5} value={text} onChange={(e) => setText(e.target.value)} />
+        Describe it: who is it for, what problem does it solve, what would you
+        build?
+        <textarea
+          required
+          minLength={10}
+          maxLength={5000}
+          rows={5}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
       </label>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       <button type="submit" disabled={busy || disabled}>
         {busy ? "Starting…" : "Get a verdict"}
       </button>

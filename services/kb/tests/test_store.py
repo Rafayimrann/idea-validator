@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from contracts import IdeaCard, SearchFilters, SearchRequest
 from ideadb.models import CardRow, Chunk, IngestionRun
 from kb_svc import store
-from kb_svc.embedder import HashEmbedder
+from kb_svc.embedder import HashEmbedder, OverlapReranker
 
 pytestmark = pytest.mark.db
 E = HashEmbedder()
@@ -89,3 +89,48 @@ async def test_stats(db: AsyncSession) -> None:
     s = await store.stats(db)
     assert s["cards_total"] == 4
     assert s["cards_by_source"] == {"hackernews": 2, "github": 2}
+
+
+def test_rrf_merge_rewards_agreement() -> None:
+    fused = store.rrf_merge(["a", "b", "c"], ["c", "a", "d"])
+    order = sorted(fused, key=lambda k: fused[k], reverse=True)
+    assert order[:2] == ["a", "c"]  # in both lists near the top
+    assert fused["a"] == pytest.approx(1 / 61 + 1 / 62)
+    assert set(order) == {"a", "b", "c", "d"}
+
+
+def test_or_query_is_safe_for_to_tsquery() -> None:
+    assert store.or_query("Budget app: students' money!") == "budget | app | students | money"
+    assert store.or_query("!!! ") == ""
+
+
+async def test_keyword_mode_finds_exact_product_names(db: AsyncSession) -> None:
+    named = card(9, "Zyntrix is a tool for planning study sessions", name="Zyntrix")
+    await store.index_cards(db, "test", [*CARDS, named], E)
+    items = await store.search(db, SearchRequest(query="Zyntrix", mode="keyword"), E)
+    assert items and items[0].card_id == "card_00000009"
+    assert items[0].score is not None  # cosine similarity is still reported
+
+
+@pytest.mark.parametrize("mode", ["vector", "keyword", "hybrid", "hybrid_rerank"])
+async def test_every_mode_returns_cited_evidence_and_respects_filters(db: AsyncSession, mode: str) -> None:
+    await store.index_cards(db, "test", CARDS, E)
+    req = SearchRequest(query="student budget planner", mode=mode, filters=SearchFilters(sources=["github"]))  # type: ignore[arg-type]
+    items = await store.search(db, req, E, OverlapReranker())
+    assert items
+    assert {i.source for i in items} == {"github"}
+    assert all(i.evidence_id.startswith(i.card_id + "#c") for i in items)
+    assert all(i.rank_score is not None for i in items)
+
+
+async def test_reranker_reorders_hybrid_results(db: AsyncSession) -> None:
+    await store.index_cards(db, "test", CARDS, E)
+    items = await store.search(db, SearchRequest(query="roommates rent", mode="hybrid_rerank"), E, OverlapReranker())
+    assert items[0].card_id == "card_00000004"  # the only card mentioning roommates and rent
+
+
+async def test_chunks_by_id_returns_only_existing(db: AsyncSession) -> None:
+    await store.index_cards(db, "test", CARDS, E)
+    got = await store.chunks_by_id(db, ["card_00000001#c0", "card_deadbeef#c0"])
+    assert [g.evidence_id for g in got] == ["card_00000001#c0"]
+    assert await store.chunks_by_id(db, []) == []

@@ -25,7 +25,7 @@ Suggested reading order, about 2–3 hours:
       (see the ownership in `docs/PLAN.md`), so the history shows both of you.
 - [ ] Branch protection on `main` (Settings → Branches): require a pull request, 1 approval, no direct
       pushes, and these required status checks (they appear after the workflow has run once):
-      `lint (ruff + mypy + schemas)`, `test (pytest, incl. verdict engine and DB)`,
+      `lint (ruff + mypy + shellcheck + schemas)`, `test (pytest, incl. verdict engine and DB)`,
       `ui (types, component tests, build)`, and the `docker build (...)` jobs. 📸 protected main + a PR with required checks
 - [ ] Deliberate merge conflict: two branches edit the same lines (e.g. `T_go` in `config/verdict.yaml`),
       merge one, resolve the other in its PR. 📸 the merge-conflict PR
@@ -34,9 +34,9 @@ Suggested reading order, about 2–3 hours:
 ## 3. Secrets and accounts
 
 - [ ] `cp .env.example .env`, then set `JWT_SECRET` (`python -c "import secrets; print(secrets.token_hex(32))"`). Never commit `.env`.
-- [ ] Optional now, needed by Phase 2: an Anthropic API key in `ANTHROPIC_API_KEY`. Without it the
-      scorers use the offline heuristic (the card shows `heuristic@v1` as the model).
-      `LLM_MODEL` defaults to `claude-opus-5-5`; you can choose a cheaper model there.
+- [ ] Needed from Phase 2: a free Groq API key in `GROQ_API_KEY` (console.groq.com → API Keys). Without
+      it the scorers use the offline heuristic (the card shows `heuristic@v1` as the model).
+      `LLM_MODEL` defaults to `openai/gpt-oss-120b` (see docs/decisions/0006).
 - [ ] Optional: a GitHub personal access token (no scopes needed) in `GITHUB_TOKEN` for higher search limits.
 - [ ] **Start now, it takes days:** register a Product Hunt developer app (source 3 in Phase 2), or a
       Reddit API app as the backup. YC has no official API: read its terms and robots.txt before using it.

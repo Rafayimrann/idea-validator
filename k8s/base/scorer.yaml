@@ -1,0 +1,84 @@
+# M10 scorer: scorer_svc (POST /score) plus the fine-tuned GGUF in a llama.cpp server sidecar.
+# The model file lives on the scorer-models volume. Until it is copied in (scripts/load-model.sh),
+# the sidecar idles and every call goes to the hosted fallback through M5 (fallback_used=true).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: scorer-models, labels: { app: scorer } }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 3Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+  labels: { app: scorer, part-of: idea-validator }
+spec:
+  replicas: 1          # one pod: the model volume is ReadWriteOnce
+  revisionHistoryLimit: 5
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: scorer }
+  template:
+    metadata:
+      labels:
+        app: scorer
+        part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: scorer
+          image: scorer
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: TRACE_URL, value: "http://trace:8000" }
+            - { name: LLAMA_URL, value: "http://localhost:8080" }
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - { name: MODEL_NAME, value: "scorer-qwen2.5-1.5b-qlora@v1" }
+            - { name: LLAMA_TIMEOUT_S, value: "150" }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+        - name: llama
+          image: ghcr.io/ggml-org/llama.cpp:server-b6800
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              if [ -f /models/scorer.gguf ]; then
+                exec /app/llama-server -m /models/scorer.gguf --host 127.0.0.1 --port 8080 \
+                  -c 4096 -t 2 --parallel 1 --rope-freq-base 1000000 --no-webui
+              fi
+              echo "no /models/scorer.gguf yet: run scripts/load-model.sh; scorer uses the hosted fallback"
+              exec sleep infinity
+          resources:   # a 1.5B model at Q8_0 is about 1.7 GB in memory, plus the 4096-token KV cache
+            requests: { cpu: 500m, memory: 2Gi }
+            limits: { cpu: "2", memory: 3Gi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: models, mountPath: /models }]
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: models, persistentVolumeClaim: { claimName: scorer-models } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: scorer, labels: { app: scorer } }
+spec:
+  selector: { app: scorer }
+  ports: [{ name: http, port: 8000, targetPort: http }]

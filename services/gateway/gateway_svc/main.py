@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from gateway_svc.errors import DomainError
 from gateway_svc.orchestrator_client import OrchestratorClient
+from gateway_svc.ratelimit import Counters, middleware
 from gateway_svc.routes import router
 from gateway_svc.security import jwt_secret
 from ideadb.session import db_ready, dispose
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = create_app("gateway", ready_check=db_ready, lifespan=lifespan)
 app.include_router(router)
+app.middleware("http")(middleware(Counters()))
 
 
 @app.exception_handler(DomainError)
