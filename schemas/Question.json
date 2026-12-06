@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "QuestionOption": {
+      "properties": {
+        "append_text": {
+          "description": "Added to the idea text when chosen",
+          "title": "Append Text",
+          "type": "string"
+        },
+        "estimated_hours": {
+          "title": "Estimated Hours",
+          "type": "number"
+        },
+        "feasibility_pass": {
+          "title": "Feasibility Pass",
+          "type": "boolean"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "append_text",
+        "estimated_hours",
+        "feasibility_pass"
+      ],
+      "title": "QuestionOption",
+      "type": "object"
+    }
+  },
+  "description": "Asked only when the answer could change the result (here: the feasibility gate flips).",
+  "properties": {
+    "options": {
+      "items": {
+        "$ref": "#/$defs/QuestionOption"
+      },
+      "minItems": 2,
+      "title": "Options",
+      "type": "array"
+    },
+    "question_id": {
+      "title": "Question Id",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "question_id",
+    "text",
+    "reason",
+    "options"
+  ],
+  "title": "Question",
+  "type": "object"
+}

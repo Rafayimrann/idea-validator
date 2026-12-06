@@ -17,6 +17,7 @@ spec:
       labels:
         app: validators
         part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
     spec:
       automountServiceAccountToken: false
       securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
@@ -25,6 +26,10 @@ spec:
           image: validators
           ports: [{ containerPort: 8000, name: http }]
           env:
+            - { name: TRACE_URL, value: "http://trace:8000" }
+            - { name: PROMPTS_DIR, value: "/app/prompts" }
+            - { name: SCORER_URL, value: "http://scorer:8000" }
+            - { name: SCORER_TIMEOUT_S, value: "150" }   # fine-tuned model on CPU: six queued calls (orchestrator step limit is 180 s)
             - { name: TOOLS_URL, value: "http://tools:8000" }
             - name: SCORER_BACKEND
               valueFrom: { configMapKeyRef: { name: app-config, key: SCORER_BACKEND } }
@@ -46,11 +51,14 @@ spec:
             - { name: tmp, mountPath: /tmp }
             - { name: traces, mountPath: /app/traces }
             - { name: rubrics, mountPath: /app/rubrics, readOnly: true }
+            - { name: prompts, mountPath: /app/prompts, readOnly: true }
       volumes:
         - { name: tmp, emptyDir: {} }
         - { name: traces, emptyDir: {} }
         - name: rubrics
           configMap: { name: rubrics }
+        - name: prompts
+          configMap: { name: prompts }
 ---
 apiVersion: v1
 kind: Service

@@ -1,5 +1,10 @@
-# Egress control (Guide §9.3). Default: no pod may send traffic anywhere. Then allow DNS, traffic
-# between pods of this namespace, and internet egress ONLY for pods labelled egress=internet (M5).
+# Network policy (Guide §9.3).
+# Egress: default deny; allow DNS, traffic between pods of this namespace, and internet egress ONLY
+#         for pods labelled egress=internet (M5 tools).
+# Ingress: default deny; each service accepts connections only from the pods that call it (the
+#         caller graph below), plus Prometheus from the monitoring namespace on the http port.
+#         Only gateway and ui accept traffic from the ingress controller (Traefik in kube-system).
+# scripts/netpol-test.sh checks both directions.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata: { name: default-deny-egress }
@@ -40,3 +45,197 @@ spec:
             cidr: 0.0.0.0/0
             except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
       ports: [{ protocol: TCP, port: 443 }, { protocol: TCP, port: 80 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny-ingress }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# public entry points: from the ingress controller, and the gateway from in-cluster jobs (eval)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-gateway }
+spec:
+  podSelector: { matchLabels: { app: gateway } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+        - podSelector: { matchLabels: { app: eval } }
+        - podSelector: { matchLabels: { app: ui } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-ui }
+spec:
+  podSelector: { matchLabels: { app: ui } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }]
+      ports: [{ protocol: TCP, port: 8080 }]
+---
+# every service ships trace records to M13
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-trace }
+spec:
+  podSelector: { matchLabels: { app: trace } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: {} }]
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-prometheus }
+spec:
+  podSelector: { matchLabels: { part-of: idea-validator } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } } }]
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-orchestrator }
+spec:
+  podSelector: { matchLabels: { app: orchestrator } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: gateway } }
+        - podSelector: { matchLabels: { app: eval } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-verdict }
+spec:
+  podSelector: { matchLabels: { app: verdict } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: orchestrator } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-validators }
+spec:
+  podSelector: { matchLabels: { app: validators } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: orchestrator } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-kb }
+spec:
+  podSelector: { matchLabels: { app: kb } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: orchestrator } }
+        - podSelector: { matchLabels: { app: analyst } }
+        - podSelector: { matchLabels: { app: critic } }
+        - podSelector: { matchLabels: { app: ingest } }
+        - podSelector: { matchLabels: { app: seed } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-analyst }
+spec:
+  podSelector: { matchLabels: { app: analyst } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: orchestrator } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-critic }
+spec:
+  podSelector: { matchLabels: { app: critic } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: orchestrator } }
+        - podSelector: { matchLabels: { app: gateway } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-ideation }
+spec:
+  podSelector: { matchLabels: { app: ideation } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: orchestrator } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-tools }
+spec:
+  podSelector: { matchLabels: { app: tools } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: orchestrator } }
+        - podSelector: { matchLabels: { app: validators } }
+        - podSelector: { matchLabels: { app: analyst } }
+        - podSelector: { matchLabels: { app: analyst-build } }
+        - podSelector: { matchLabels: { app: critic } }
+        - podSelector: { matchLabels: { app: ideation } }
+        - podSelector: { matchLabels: { app: ingest } }
+        - podSelector: { matchLabels: { app: scorer } }   # hosted fallback
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-scorer }
+spec:
+  podSelector: { matchLabels: { app: scorer } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: validators } }
+      ports: [{ protocol: TCP, port: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-postgres }
+spec:
+  podSelector: { matchLabels: { app: postgres } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: gateway } }
+        - podSelector: { matchLabels: { app: orchestrator } }
+        - podSelector: { matchLabels: { app: kb } }
+        - podSelector: { matchLabels: { app: analyst } }
+        - podSelector: { matchLabels: { app: analyst-build } }
+        - podSelector: { matchLabels: { app: trace } }
+        - podSelector: { matchLabels: { app: drift } }
+      ports: [{ protocol: TCP, port: 5432 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ingress-redis }
+spec:
+  podSelector: { matchLabels: { app: redis } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: gateway } }
+        - podSelector: { matchLabels: { app: orchestrator } }
+        - podSelector: { matchLabels: { app: tools } }
+      ports: [{ protocol: TCP, port: 6379 }]

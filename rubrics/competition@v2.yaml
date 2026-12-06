@@ -1,0 +1,34 @@
+# competition rubric v2: v1 anchors plus one worked example per score level (Guide §10).
+dimension: competition
+version: 2
+scale: 0-5
+anchors:
+  5: No direct competitor in the knowledge base.
+  4: One or two small or inactive competitors.
+  3: A few competitors, none dominant.
+  2: Several active competitors for the same users.
+  1: Many competitors or one dominant product.
+  0: 'Saturated: many strong products doing exactly this.'
+features:
+- competitor_count
+- max_similarity
+output_schema: score, confidence, evidence_ids, reason
+examples:
+- input: No product in the knowledge base targets this user and job.
+  expected:
+    score: 5
+- input: Two small open-source repos with under 50 stars, last updated a year ago.
+  expected:
+    score: 4
+- input: Four competitors with modest traction, none dominant.
+  expected:
+    score: 3
+- input: Seven active products for the same users, two with strong traction.
+  expected:
+    score: 2
+- input: Many products, one clearly dominant (e.g. a well-known app with millions of users).
+  expected:
+    score: 1
+- input: 'A saturated space: dozens of polished products doing exactly this.'
+  expected:
+    score: 0

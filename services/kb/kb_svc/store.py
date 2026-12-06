@@ -4,16 +4,20 @@ Indexing is keyed by URL. Same URL + same content hash -> skipped; same URL + ne
 updated and re-chunked. Re-running ingestion therefore never adds duplicates.
 """
 
+import asyncio
+import re
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import Select, delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from contracts import EvidenceItem, IdeaCard, IndexResponse, SearchRequest
 from ideadb.models import CardRow, CardSource, Chunk, IngestionRun
 from kb_svc.chunking import chunk_card, content_hash
-from kb_svc.embedder import Embedder
+from kb_svc.embedder import Embedder, Reranker
 
 MAX_CHUNKS_PER_CARD = 2  # keep evidence diverse: at most two chunks from one card per search
 QUOTE_CHARS = 400
@@ -74,7 +78,8 @@ async def index_cards(session: AsyncSession, source: str, cards: list[IdeaCard],
             .on_conflict_do_nothing()
         )
         pieces = chunk_card(card)
-        vectors = embedder.embed_passages([t for _, _, t in pieces])
+        # CPU-bound: off the event loop, so /health and /ready still answer while a batch embeds
+        vectors = await asyncio.to_thread(embedder.embed_passages, [t for _, _, t in pieces])
         for (chunk_id, idx, t), vec in zip(pieces, vectors, strict=True):
             session.add(
                 Chunk(
@@ -95,15 +100,38 @@ async def index_cards(session: AsyncSession, source: str, cards: list[IdeaCard],
     return IndexResponse(added=added, updated=updated, skipped=skipped, chunks=n_chunks)
 
 
-async def search(session: AsyncSession, req: SearchRequest, embedder: Embedder) -> list[EvidenceItem]:
-    """Vector-only search (Phase 1). Phase 2 adds keyword search, RRF and a reranker."""
-    qvec = embedder.embed_query(req.query)
-    distance = Chunk.embedding.cosine_distance(qvec)
-    stmt = (
-        select(Chunk, CardRow.name, CardRow.url, (1 - distance).label("sim"))
-        .join(CardRow, CardRow.id == Chunk.card_id)
-        .where(Chunk.embed_model == embedder.name)
-    )
+RRF_K = 60  # standard constant: dampens the effect of rank differences at the top
+CANDIDATES = 40  # how many results each retriever contributes before merging
+RERANK_TOP = 30  # how many merged candidates the cross-encoder re-orders
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+@dataclass
+class Hit:
+    chunk: Chunk
+    name: str
+    url: str
+    sim: float  # cosine similarity to the query
+    rank: float = 0.0
+
+
+def rrf_merge(*ranked_lists: list[str]) -> dict[str, float]:
+    """Reciprocal Rank Fusion: score(d) = sum over lists of 1 / (RRF_K + rank). Pure function."""
+    scores: dict[str, float] = {}
+    for lst in ranked_lists:
+        for i, key in enumerate(lst):
+            scores[key] = scores.get(key, 0.0) + 1.0 / (RRF_K + i + 1)
+    return scores
+
+
+def or_query(text_: str) -> str:
+    """Words joined with OR for to_tsquery. Natural-language queries rarely match every word, so AND
+    (plainto_tsquery) finds almost nothing; ranking with ts_rank_cd rewards chunks matching more words."""
+    words = [w for w in _WORD.findall(text_.lower()) if len(w) > 1][:30]
+    return " | ".join(words)
+
+
+def _filtered(stmt: Select[Any], req: SearchRequest) -> Select[Any]:
     f = req.filters
     if f.sources:
         stmt = stmt.where(Chunk.source.in_(f.sources))
@@ -113,26 +141,88 @@ async def search(session: AsyncSession, req: SearchRequest, embedder: Embedder) 
         stmt = stmt.where(Chunk.published_at <= f.date_to)
     if f.niches:
         stmt = stmt.where(CardRow.niche_tags.op("?|")(text(":niches").bindparams(niches=f.niches)))
-    stmt = stmt.order_by(distance).limit(req.k * 4)
+    return stmt
+
+
+async def _vector(session: AsyncSession, req: SearchRequest, qvec: list[float], embed_model: str, n: int) -> list[Hit]:
+    distance = Chunk.embedding.cosine_distance(qvec)
+    stmt = (
+        select(Chunk, CardRow.name, CardRow.url, (1 - distance).label("sim"))
+        .join(CardRow, CardRow.id == Chunk.card_id)
+        .where(Chunk.embed_model == embed_model)
+    )
+    stmt = _filtered(stmt, req).order_by(distance).limit(n)
+    return [Hit(c, name, url, float(sim)) for c, name, url, sim in (await session.execute(stmt)).all()]
+
+
+async def _keyword(session: AsyncSession, req: SearchRequest, qvec: list[float], embed_model: str, n: int) -> list[Hit]:
+    q = or_query(req.query)
+    if not q:
+        return []
+    tsq = func.to_tsquery("english", q)
+    rank = func.ts_rank_cd(Chunk.tsv, tsq)
+    stmt = (
+        select(Chunk, CardRow.name, CardRow.url, (1 - Chunk.embedding.cosine_distance(qvec)).label("sim"))
+        .join(CardRow, CardRow.id == Chunk.card_id)
+        .where(Chunk.embed_model == embed_model, Chunk.tsv.op("@@")(tsq))
+    )
+    stmt = _filtered(stmt, req).order_by(rank.desc()).limit(n)
+    return [Hit(c, name, url, float(sim)) for c, name, url, sim in (await session.execute(stmt)).all()]
+
+
+async def search(
+    session: AsyncSession, req: SearchRequest, embedder: Embedder, reranker: Reranker | None = None
+) -> list[EvidenceItem]:
+    """vector: pgvector cosine. keyword: Postgres full-text search. hybrid: both, merged with RRF.
+    hybrid_rerank: hybrid, then the top RERANK_TOP re-ordered by a cross-encoder.
+    Every item keeps `score` = cosine similarity, which the gate features rely on."""
+    qvec = await asyncio.to_thread(embedder.embed_query, req.query)
+    mode = req.mode if (req.mode != "hybrid_rerank" or reranker is not None) else "hybrid"
+    pool = max(CANDIDATES, req.k * 4)
+    hits: list[Hit]
+    if mode == "vector":
+        hits = await _vector(session, req, qvec, embedder.name, pool)
+        for h in hits:
+            h.rank = h.sim
+    elif mode == "keyword":
+        hits = await _keyword(session, req, qvec, embedder.name, pool)
+        for i, h in enumerate(hits):
+            h.rank = 1.0 / (RRF_K + i + 1)
+    else:
+        vec = await _vector(session, req, qvec, embedder.name, pool)
+        kw = await _keyword(session, req, qvec, embedder.name, pool)
+        by_id = {h.chunk.chunk_id: h for h in [*kw, *vec]}
+        fused = rrf_merge([h.chunk.chunk_id for h in vec], [h.chunk.chunk_id for h in kw])
+        hits = sorted(by_id.values(), key=lambda h: fused[h.chunk.chunk_id], reverse=True)
+        for h in hits:
+            h.rank = fused[h.chunk.chunk_id]
+        if mode == "hybrid_rerank" and reranker is not None and hits:
+            top = hits[:RERANK_TOP]
+            scores = await asyncio.to_thread(reranker.score, req.query, [h.chunk.text for h in top])
+            for h, sc in zip(top, scores, strict=True):
+                h.rank = sc
+            hits = sorted(top, key=lambda h: h.rank, reverse=True) + hits[RERANK_TOP:]
 
     now = datetime.now(UTC)
     per_card: dict[str, int] = {}
     items: list[EvidenceItem] = []
-    for chunk, name, url, sim in (await session.execute(stmt)).all():
-        if per_card.get(chunk.card_id, 0) >= MAX_CHUNKS_PER_CARD:
+    for h in hits:
+        c = h.chunk
+        if per_card.get(c.card_id, 0) >= MAX_CHUNKS_PER_CARD:
             continue
-        per_card[chunk.card_id] = per_card.get(chunk.card_id, 0) + 1
+        per_card[c.card_id] = per_card.get(c.card_id, 0) + 1
         items.append(
             EvidenceItem(
-                evidence_id=chunk.chunk_id,
-                card_id=chunk.card_id,
-                card_name=name,
-                quote=chunk.text[:QUOTE_CHARS],
-                source=chunk.source,
-                url=url,
-                published_at=chunk.published_at,
+                evidence_id=c.chunk_id,
+                card_id=c.card_id,
+                card_name=h.name,
+                quote=c.text[:QUOTE_CHARS],
+                source=c.source,
+                url=h.url,  # type: ignore[arg-type]
+                published_at=c.published_at,
                 retrieved_at=now,
-                score=round(float(sim), 4),
+                score=round(h.sim, 4),
+                rank_score=round(h.rank, 6),
             )
         )
         if len(items) >= req.k:
@@ -154,3 +244,28 @@ async def stats(session: AsyncSession) -> dict[str, object]:
         "cards_total": sum(r[1] for r in rows),
         "chunks_total": n_chunks,
     }
+
+
+async def chunks_by_id(session: AsyncSession, ids: list[str]) -> list[EvidenceItem]:
+    """Look up evidence by id (M12 uses this to check that cited ids exist and what they say)."""
+    if not ids:
+        return []
+    rows = await session.execute(
+        select(Chunk, CardRow.name, CardRow.url)
+        .join(CardRow, CardRow.id == Chunk.card_id)
+        .where(Chunk.chunk_id.in_(ids))
+    )
+    now = datetime.now(UTC)
+    return [
+        EvidenceItem(
+            evidence_id=c.chunk_id,
+            card_id=c.card_id,
+            card_name=name,
+            quote=c.text[:QUOTE_CHARS],
+            source=c.source,
+            url=url,  # type: ignore[arg-type]
+            published_at=c.published_at,
+            retrieved_at=now,
+        )
+        for c, name, url in rows
+    ]

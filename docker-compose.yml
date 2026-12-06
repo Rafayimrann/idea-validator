@@ -1,13 +1,16 @@
 # Local development only. The deployment target is Kubernetes (k8s/).
-#   cp .env.example .env        # then set JWT_SECRET (and optionally ANTHROPIC_API_KEY, GITHUB_TOKEN)
+#   cp .env.example .env        # then set JWT_SECRET (and optionally GROQ_API_KEY, GITHUB_TOKEN)
 #   docker compose up -d --build
 #   docker compose run --rm seed    # load the committed card snapshot into the knowledge base
+#   docker compose run --rm analyst-build   # build niches and trends (M7) once cards are loaded
 #   open http://localhost:8080
+# Monitoring (Prometheus :9090, Grafana :3000):  docker compose --profile monitoring up -d
 # Only the infrastructure, for running services from your editor:  docker compose up -d postgres redis
 
 x-python-env: &python-env
   DATABASE_URL: postgresql+psycopg://idea:${POSTGRES_PASSWORD:-idea}@postgres:5432/idea
   TRACE_DIR: /app/traces
+  TRACE_URL: http://trace:8000
 
 services:
   postgres:
@@ -44,6 +47,8 @@ services:
       <<: *python-env
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       ORCHESTRATOR_URL: http://orchestrator:8000
+      CRITIC_URL: http://critic:8000
+      REDIS_URL: redis://redis:6379/1
     depends_on: { migrate: { condition: service_completed_successfully } }
 
   orchestrator:
@@ -53,36 +58,100 @@ services:
       KB_URL: http://kb:8000
       VALIDATORS_URL: http://validators:8000
       VERDICT_URL: http://verdict:8000
-    volumes: [traces:/app/traces]
+      ANALYST_URL: http://analyst:8000
+      CRITIC_URL: http://critic:8000
+      IDEATION_URL: http://ideation:8000
+      TOOLS_URL: http://tools:8000
+      REDIS_URL: redis://redis:6379/2
+    volumes: [traces:/app/traces, "./config/budgets.yaml:/app/config/budgets.yaml:ro"]
     depends_on: { migrate: { condition: service_completed_successfully } }
 
   verdict:
     build: { context: ., dockerfile: services/verdict/Dockerfile }
+    environment: { TRACE_URL: http://trace:8000 }
     volumes: ["./config/verdict.yaml:/app/config/verdict.yaml:ro"]
 
   validators:
     build: { context: ., dockerfile: services/validators/Dockerfile }
     environment:
       TOOLS_URL: http://tools:8000
+      TRACE_URL: http://trace:8000
       SCORER_BACKEND: ${SCORER_BACKEND:-auto}
-    volumes: ["./rubrics:/app/rubrics:ro"]
+      SCORER_URL: http://scorer:8000
+      SCORER_TIMEOUT_S: "150"
+    volumes: ["./rubrics:/app/rubrics:ro", "./prompts:/app/prompts:ro"]
 
   tools:
     build: { context: ., dockerfile: services/tools/Dockerfile }
     environment:
       REDIS_URL: redis://redis:6379/0
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
-      LLM_EFFORT: ${LLM_EFFORT:-low}
+      TRACE_URL: http://trace:8000
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-120b}
+      LLM_BULK_MODEL: ${LLM_BULK_MODEL:-openai/gpt-oss-20b}
+      LLM_RPM: ${LLM_RPM:-30}
+      LLM_TPM: ${LLM_TPM:-8000}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT-low}
+      PRODUCTHUNT_TOKEN: ${PRODUCTHUNT_TOKEN:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       USER_AGENT: ${USER_AGENT:-IdeaValidator-StudentProject/0.1}
     depends_on: { redis: { condition: service_healthy } }
+    ports: ["127.0.0.1:8005:8000"]   # localhost only: the dataset builder and finetune.compare call /llm
 
   kb:
     build: { context: ., dockerfile: services/kb/Dockerfile }
     environment: *python-env
     ports: ["8004:8000"]   # published so eval/retrieval/run_eval.py can reach it
     depends_on: { migrate: { condition: service_completed_successfully } }
+
+  analyst:
+    build: { context: ., dockerfile: services/analyst/Dockerfile }
+    image: analyst:local
+    environment:
+      <<: *python-env
+      KB_URL: http://kb:8000
+      TOOLS_URL: http://tools:8000
+      LLM_BULK_MODEL: ${LLM_BULK_MODEL:-openai/gpt-oss-20b}
+    volumes: ["./prompts:/app/prompts:ro"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  critic:
+    build: { context: ., dockerfile: services/critic/Dockerfile }
+    environment: { KB_URL: http://kb:8000, TOOLS_URL: http://tools:8000, TRACE_URL: http://trace:8000 }
+    volumes: ["./prompts:/app/prompts:ro"]
+
+  ideation:
+    build: { context: ., dockerfile: services/ideation/Dockerfile }
+    environment: { TOOLS_URL: http://tools:8000, TRACE_URL: http://trace:8000 }
+    volumes: ["./prompts:/app/prompts:ro"]
+
+  trace:
+    build: { context: ., dockerfile: services/trace/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg://idea:${POSTGRES_PASSWORD:-idea}@postgres:5432/idea
+    ports: ["8012:8000"]   # published so `python -m orchestrator_svc.replay` can read traces from your machine
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # M10: scorer always runs (hosted fallback through tools). The fine-tuned model needs the
+  # "finetuned" profile and models/scorer.gguf:  docker compose --profile finetuned up -d
+  scorer:
+    build: { context: ., dockerfile: services/scorer/Dockerfile }
+    environment:
+      TRACE_URL: http://trace:8000
+      TOOLS_URL: http://tools:8000
+      LLAMA_URL: http://llama:8080
+      MODEL_NAME: scorer-qwen2.5-1.5b-qlora@v1
+      LLAMA_TIMEOUT_S: "150"
+    ports: ["8013:8000"]
+
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-b6800
+    profiles: [finetuned]
+    # --rope-freq-base: GGUFs converted from a transformers 5 checkpoint lose the base model's rope_theta
+    # (1e6 for Qwen2.5) and default to 1e4, which wrecks long prompts. Setting it here is harmless when it is right.
+    command: ["-m", "/models/scorer.gguf", "--host", "0.0.0.0", "--port", "8080", "-c", "4096", "-t", "4",
+              "--rope-freq-base", "1000000", "--no-webui"]
+    volumes: ["./models:/models:ro"]
 
   ui:
     build: { context: ., dockerfile: services/ui/Dockerfile }
@@ -104,6 +173,56 @@ services:
     volumes: ["./data/raw:/data/raw"]
     profiles: [jobs]
     depends_on: [tools]
+
+  analyst-build:
+    image: analyst:local
+    command: ["python", "-m", "analyst_svc.build"]
+    environment:
+      <<: *python-env
+      TOOLS_URL: http://tools:8000
+      LLM_BULK_MODEL: ${LLM_BULK_MODEL:-openai/gpt-oss-20b}
+    volumes: ["./prompts:/app/prompts:ro"]
+    profiles: [jobs]
+    depends_on: [analyst, tools]
+
+  eval:   # docker compose run --rm eval   (labelled set -> eval/results/)
+    build: { context: ., dockerfile: services/agenticops/Dockerfile }
+    image: agenticops:local
+    # writes into ./eval/results: on Linux run with HOST_UID=$(id -u) so the files are yours
+    # (Docker Desktop on Windows/macOS does not need it)
+    user: "${HOST_UID:-10001}"
+    command: ["python", "-m", "agenticops.harness", "--gateway", "http://gateway:8000", "--out", "/app/results",
+              "--baseline", "/app/results/baseline.json"]
+    volumes: ["./eval/results:/app/results", "./eval/labelled:/app/eval/labelled:ro"]
+    profiles: [jobs]
+    depends_on: [gateway]
+
+  drift:  # docker compose run --rm drift
+    image: agenticops:local
+    user: "${HOST_UID:-10001}"
+    command: ["python", "-m", "agenticops.drift", "--out", "/app/results"]
+    environment: *python-env
+    volumes: ["./eval/results:/app/results"]
+    profiles: [jobs]
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes: ["./k8s/monitoring/prometheus-compose.yml:/etc/prometheus/prometheus.yml:ro",
+              "./k8s/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro"]
+    ports: ["9090:9090"]
+    profiles: [monitoring]
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./k8s/monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+      - ./k8s/monitoring/grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./k8s/monitoring/dashboard-idea-validator.json:/var/lib/grafana/dashboards/idea-validator.json:ro
+    ports: ["3000:3000"]
+    profiles: [monitoring]
 
 volumes:
   pgdata:

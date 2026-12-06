@@ -1,0 +1,99 @@
+{
+  "created_at": "2026-12-05T21:54:47+00:00",
+  "data": "jobs/finetune/data",
+  "n": 63,
+  "gold_from_hand": 0,
+  "summary": {
+    "finetuned": {
+      "asked": 63,
+      "fell_back": 0,
+      "usable": 63,
+      "usable_rate": 1.0,
+      "mae": 1.127,
+      "within_0_5": 0.333,
+      "within_1_0": 0.746,
+      "invented_ids": 0,
+      "latency_ms_p50": 16035,
+      "mae_by_dimension": {
+        "demand_pain": 0.909,
+        "competition": 1.0,
+        "differentiation": 1.182,
+        "feasibility": 1.909,
+        "risk": 1.0,
+        "learning": 0.727
+      }
+    },
+    "heuristic": {
+      "asked": 63,
+      "fell_back": 0,
+      "usable": 63,
+      "usable_rate": 1.0,
+      "mae": 1.325,
+      "within_0_5": 0.46,
+      "within_1_0": 0.683,
+      "invented_ids": 0,
+      "latency_ms_p50": null,
+      "mae_by_dimension": {
+        "demand_pain": 3.773,
+        "competition": 0.636,
+        "differentiation": 0.909,
+        "feasibility": 0.636,
+        "risk": 1.25,
+        "learning": 0.727
+      }
+    }
+  },
+  "did_not_help": [
+    {
+      "id": "ft0012:feasibility",
+      "dimension": "feasibility",
+      "gold": 1.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 1.0,
+      "gap": 4.0,
+      "finetuned_reason": "Estimated 90\u202fh needed vs 36\u202fh available, but the student has Python, HTML/CSS skills and a laptop, providing a comfortable margin."
+    },
+    {
+      "id": "ft0009:demand_pain",
+      "dimension": "demand_pain",
+      "gold": 4.0,
+      "finetuned": 0.0,
+      "better": "heuristic",
+      "better_score": 5.0,
+      "gap": 3.0,
+      "finetuned_reason": "No evidence mentions a problem or demand for the tool."
+    },
+    {
+      "id": "ft0031:competition",
+      "dimension": "competition",
+      "gold": 5.0,
+      "finetuned": 2.0,
+      "better": "heuristic",
+      "better_score": 5.0,
+      "gap": 3.0,
+      "finetuned_reason": "The evidence shows a few open\u2011source projects that are similar in scope, but none are dominant."
+    },
+    {
+      "id": "ft0042:feasibility",
+      "dimension": "feasibility",
+      "gold": 1.0,
+      "finetuned": 4.0,
+      "better": "heuristic",
+      "better_score": 1.0,
+      "gap": 3.0,
+      "finetuned_reason": "Estimated 140\u202fh needed vs 48\u202fh available, but the student has Python, HTML/CSS skills, and the project is browser-based, aligning with the compute and skill set."
+    },
+    {
+      "id": "ft0009:differentiation",
+      "dimension": "differentiation",
+      "gold": 2.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 2.5,
+      "gap": 2.5,
+      "finetuned_reason": "The idea provides a unique tool for extracting Apple Health data into organized CSV files, offering a missing feature that no existing product addresses."
+    }
+  ],
+  "errors": []
+}

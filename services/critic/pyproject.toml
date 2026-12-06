@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "idea-critic"
+version = "0.1.0"
+description = "M12 Critic and Guardrails: claim checks, challenge, input rail"
+requires-python = ">=3.12"
+dependencies = ["idea-contracts", "idea-svc-common"]
+
+[tool.setuptools.packages.find]
+include = ["critic_svc*"]

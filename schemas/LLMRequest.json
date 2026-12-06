@@ -26,6 +26,20 @@
   "additionalProperties": false,
   "description": "Every hosted-model call goes through M5 (the only module with internet access).",
   "properties": {
+    "budget_tokens": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Max tokens this run may use",
+      "title": "Budget Tokens"
+    },
     "caller": {
       "default": "unknown",
       "title": "Caller",
@@ -60,9 +74,42 @@
       "title": "Messages",
       "type": "array"
     },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Override the default model (e.g. a cheaper one)",
+      "title": "Model"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Counts tokens against the run's budget",
+      "title": "Run Id"
+    },
     "system": {
       "title": "System",
       "type": "string"
+    },
+    "temperature": {
+      "default": 0.0,
+      "maximum": 2,
+      "minimum": 0,
+      "title": "Temperature",
+      "type": "number"
     }
   },
   "required": [

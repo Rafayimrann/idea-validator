@@ -1,0 +1,24 @@
+{
+  "properties": {
+    "embed_model": {
+      "title": "Embed Model",
+      "type": "string"
+    },
+    "vectors": {
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "title": "Vectors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "vectors",
+    "embed_model"
+  ],
+  "title": "EmbedResponse",
+  "type": "object"
+}

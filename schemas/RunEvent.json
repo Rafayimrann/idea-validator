@@ -1,6 +1,6 @@
 {
   "additionalProperties": false,
-  "description": "Live progress event (SSE in Phase 2). Phase 1 stores them; the UI polls GET /runs/{id}.",
+  "description": "Live progress event, streamed to the UI over SSE (GET /runs/{id}/events).",
   "properties": {
     "agent": {
       "anyOf": [
@@ -50,7 +50,7 @@
       "type": "string"
     },
     "type": {
-      "pattern": "^(status|step_started|step_finished|tool_call|llm_call|error)$",
+      "pattern": "^(status|step_started|step_finished|tool_call|llm_call|error|question|approval|cache_hit|agent|budget)$",
       "title": "Type",
       "type": "string"
     }

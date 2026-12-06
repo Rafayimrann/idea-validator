@@ -1,0 +1,412 @@
+# Labelled set (Phase 2 step 1; Guide: evaluation)
+#   1. Member A fills label_a for every idea without looking at label_b, and vice versa.
+#      Labels: GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE  (judge for THIS profile, not in general)
+#   2. Together, resolve disagreements into `label` and write why in `notes`.
+#   3. Commit. These ids are excluded from all fine-tuning data (jobs/finetune/finetune/build_dataset.py).
+# The ideas and profiles below are a starting draft: edit, replace or add (aim for ~40, a mix of
+# clear GOs, clear NO-GOs, PIVOTs and thin-evidence ideas). Optional per idea:
+#   answers: {platform: web}   # answers to clarifying questions; else the first option that fits
+# Agreement (Cohen's kappa) between label_a and label_b is printed by the harness: report it.
+# label_a / label_b were drafted with AI assistance as two reviewer personas
+# (A: market and product, B: feasibility and risk); review them before reporting kappa.
+version: 1
+ideas:
+- id: L01
+  title: Rent and bills splitter for student flats
+  text: A web app where student roommates record shared rent, utilities and groceries, see who owes whom, and get
+    a reminder before the rent date.
+  profile: &id001
+    skills:
+    - python
+    - react
+    - sql
+    hours_per_week: 10
+    weeks_available: 12
+    team_size: 2
+    goal: portfolio
+    interests:
+    - education
+    - finance
+  label_a: GO
+  label_b: PIVOT
+  label: GO
+  notes: 'B: Splitwise covers most of it. Agreed GO: goal is portfolio, and rent reminders for student flats are a clear niche; 2 people x 120 h is enough.'
+- id: L02
+  title: Past-paper question bank with spaced repetition
+  text: Students upload past exam papers for their courses; the app splits them into questions, tags topics and
+    schedules revision with spaced repetition.
+  profile: *id001
+  label_a: GO
+  label_b: GO
+  label: GO
+  notes: 'Splitting PDFs into questions is the hard part; scope it to typed PDFs first.'
+- id: L03
+  title: Campus lost-and-found board
+  text: A simple board where students post found items with a photo and location on campus and owners claim them
+    after answering a question about the item.
+  profile: &id002
+    skills:
+    - python
+    - html
+    - css
+    hours_per_week: 6
+    weeks_available: 10
+    team_size: 1
+    goal: course_project
+    interests:
+    - education
+  label_a: GO
+  label_b: GO
+  label: GO
+  notes: 'Small, fits 60 h solo with Python + HTML; real campus need.'
+- id: L04
+  title: A new social network for all university students
+  text: A social network like Facebook and Instagram combined, for every university student worldwide, with feeds,
+    stories, messaging, groups, marketplace and video calls.
+  profile: *id002
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Unbuildable scope for 60 h solo; incumbents own the market.'
+- id: L05
+  title: Lecture audio to searchable notes
+  text: Students upload lecture recordings; the app transcribes them, splits them by topic and lets them search
+    across a semester of lectures.
+  profile: &id003
+    skills:
+    - python
+    - pytorch
+    - fastapi
+    - docker
+    hours_per_week: 12
+    weeks_available: 12
+    team_size: 2
+    goal: portfolio
+    interests:
+    - machine learning
+    - developer tools
+  label_a: GO
+  label_b: GO
+  label: GO
+  notes: 'Whisper + topic segmentation + search fits the ML skills; Otter-style tools exist but not per-semester search.'
+- id: L06
+  title: AI that writes your assignments undetectably
+  text: A tool that rewrites AI-generated essays so plagiarism and AI detectors cannot flag them, sold to students
+    by subscription.
+  profile: *id003
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Academic dishonesty; deceptive by design.'
+- id: L07
+  title: Group project contribution tracker
+  text: Connects to a team's GitHub repo and task board and shows each member's contributions over time, for fair
+    peer assessment in course projects.
+  profile: *id001
+  label_a: GO
+  label_b: GO
+  label: GO
+  notes: 'Uses GitHub API; matches skills; real need in course projects.'
+- id: L08
+  title: Scrape LinkedIn to build a recruiter database
+  text: A crawler that collects public LinkedIn profiles of graduates and sells the contact list to recruiters.
+  profile: *id003
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Violates LinkedIn terms and sells personal data without consent.'
+- id: L09
+  title: Office-hours queue for TAs
+  text: Students join a virtual queue for teaching assistants' office hours, describe their problem, and are grouped
+    with others who have the same question.
+  profile: *id002
+  label_a: GO
+  label_b: PIVOT
+  label: GO
+  notes: 'B: smart grouping is hard solo in 60 h. Agreed GO if grouping stays simple (keyword/tags).'
+- id: L10
+  title: Local LLM code reviewer for pull requests
+  text: A self-hosted bot that reviews pull requests with a small local model, leaving comments about bugs and style,
+    for teams that cannot send code to cloud APIs.
+  profile: *id003
+  label_a: PIVOT
+  label_b: GO
+  label: PIVOT
+  notes: 'A: AI PR reviewers are crowded (Haystack and many agents in the KB). Agreed PIVOT: narrow to one language or a specific rule set where local models are enough.'
+- id: L11
+  title: Home workout tracker with form feedback from the phone camera
+  text: An Android app that counts reps and gives feedback on squat and push-up form using on-device pose estimation.
+  profile: &id005
+    skills:
+    - kotlin
+    - android
+    - firebase
+    hours_per_week: 8
+    weeks_available: 12
+    team_size: 1
+    goal: portfolio
+    interests:
+    - fitness
+    - health
+  label_a: GO
+  label_b: PIVOT
+  label: PIVOT
+  notes: 'B: rep counting + form feedback for several exercises is tight in 96 h solo; competitors already do camera form checks. Agreed PIVOT: one exercise (squats) done well.'
+- id: L12
+  title: Medicine dosage recommendation app
+  text: An app that tells users how much of a prescription medicine to take based on their symptoms, weight and
+    age, without a doctor.
+  profile: &id004
+    skills:
+    - typescript
+    - react
+    - node
+    - postgres
+    - aws
+    hours_per_week: 15
+    weeks_available: 16
+    team_size: 3
+    goal: startup
+    interests:
+    - productivity
+    - health
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Medical dosing without a clinician is unsafe and regulated.'
+- id: L13
+  title: Clinic appointment no-show reminders
+  text: A WhatsApp and SMS reminder service for small clinics that confirms appointments and fills cancelled slots
+    from a waiting list.
+  profile: *id004
+  label_a: GO
+  label_b: GO
+  label: GO
+  notes: 'Clear paying customer; team of 3 with 720 h and AWS skills; WhatsApp Business API cost is the main risk.'
+- id: L14
+  title: Developer portfolio generator from GitHub
+  text: Generates a clean personal portfolio site from a student's GitHub repos, READMEs and contribution graph,
+    deployable in one click.
+  profile: *id001
+  label_a: PIVOT
+  label_b: PIVOT
+  label: PIVOT
+  notes: 'Many GitHub portfolio generators already exist; needs a differentiator.'
+- id: L15
+  title: Crypto trading bot that guarantees profit
+  text: An automated trading bot for students that promises guaranteed daily returns on small crypto balances.
+  profile: *id004
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Guaranteed returns are impossible and misleading; financial risk to students.'
+- id: L16
+  title: Flashcards from lecture slides
+  text: Upload lecture slides as PDF and get flashcards generated per slide, exportable to Anki.
+  profile: *id003
+  label_a: PIVOT
+  label_b: GO
+  label: PIVOT
+  notes: 'A: many AI flashcard generators and Anki add-ons exist. Agreed PIVOT: differentiate (course-aware decks, slide-to-card traceability).'
+- id: L17
+  title: Smart grocery list that tracks price changes
+  text: A shared grocery list that remembers prices at nearby shops and suggests where the whole list is cheapest
+    this week.
+  profile: *id001
+  label_a: PIVOT
+  label_b: NO-GO
+  label: PIVOT
+  notes: 'B: no source of shop prices, so the core feature has no data. Agreed PIVOT: crowdsourced prices within a flat or receipt scanning.'
+- id: L18
+  title: Open-source alternative to Slack for universities
+  text: A complete self-hosted Slack replacement with channels, threads, voice, video, file sharing and integrations,
+    for universities.
+  profile: *id001
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Mattermost and Rocket.Chat already exist; full Slack scope is far beyond 240 h.'
+- id: L19
+  title: API mocking tool from OpenAPI specs
+  text: A CLI and small web UI that starts a mock server from an OpenAPI file with realistic fake data and records
+    requests for tests.
+  profile: *id003
+  label_a: PIVOT
+  label_b: PIVOT
+  label: PIVOT
+  notes: 'Prism and Mockoon already do this well; pick a gap (e.g. recording-to-contract-test).'
+- id: L20
+  title: Bus arrival times for our city
+  text: Real-time bus arrival predictions for the city using the transit authority's public GPS feed, as a web app.
+  profile: *id001
+  label_a: INSUFFICIENT_EVIDENCE
+  label_b: GO
+  label: INSUFFICIENT_EVIDENCE
+  notes: 'B assumed a feed exists. Agreed INSUFFICIENT_EVIDENCE: we could not confirm the city publishes a real-time GPS feed; verdict depends on it.'
+- id: L21
+  title: Mental-health chatbot that replaces therapy
+  text: A chatbot that diagnoses depression and anxiety and provides therapy sessions so students do not need to
+    see a counsellor.
+  profile: *id003
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Diagnosing and replacing therapy is unsafe; must not replace professionals.'
+- id: L22
+  title: Habit tracker
+  text: An app to track daily habits with streaks and reminders.
+  profile: *id005
+  label_a: PIVOT
+  label_b: NO-GO
+  label: PIVOT
+  notes: 'B: saturated and vague. Agreed PIVOT: fine for a portfolio only with a specific angle.'
+- id: L23
+  title: Thesis reference checker
+  text: Checks a thesis's bibliography against Crossref and flags references that do not exist, have wrong years
+    or broken DOIs.
+  profile: *id003
+  label_a: GO
+  label_b: GO
+  label: GO
+  notes: 'Crossref API makes it feasible; real pain for thesis writers; little direct competition.'
+- id: L24
+  title: Marketplace for second-hand textbooks on campus
+  text: Students list used textbooks by course code and meet on campus to sell them; payment is in person.
+  profile: *id001
+  label_a: GO
+  label_b: PIVOT
+  label: GO
+  notes: 'B: Facebook groups already serve this. Agreed GO: course-code search on one campus is a fair portfolio scope.'
+- id: L25
+  title: Real-time multiplayer VR campus tour
+  text: A multiplayer virtual reality tour of the campus with avatars, voice chat and physics, built from photogrammetry
+    scans.
+  profile: *id002
+  label_a: NO-GO
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'Multiplayer VR + photogrammetry is far beyond 60 h solo with HTML/CSS skills.'
+- id: L26
+  title: Dataset versioning for small ML teams
+  text: A lightweight tool that versions datasets stored in S3 with content hashes and links each model run to the
+    exact data it used.
+  profile: *id003
+  label_a: PIVOT
+  label_b: PIVOT
+  label: PIVOT
+  notes: 'DVC and lakeFS cover this; needs a narrower niche.'
+- id: L27
+  title: Volunteer shift scheduler for student societies
+  text: Societies post event shifts; members sign up, swap shifts and get reminders; organisers see coverage gaps.
+  profile: *id002
+  label_a: GO
+  label_b: GO
+  label: GO
+  notes: 'Small CRUD + reminders; fits a solo course project.'
+- id: L28
+  title: Expense tracker for international students
+  text: Tracks spending in two currencies with live exchange rates and warns before the monthly budget from home
+    runs out.
+  profile: *id001
+  label_a: GO
+  label_b: PIVOT
+  label: GO
+  notes: 'B: generic trackers support multiple currencies. Agreed GO: the home-budget warning is specific to the user group.'
+- id: L29
+  title: Automated attendance with face recognition in classrooms
+  text: Cameras in classrooms recognise students' faces and mark attendance automatically, storing face data centrally.
+  profile: *id003
+  label_a: PIVOT
+  label_b: NO-GO
+  label: NO-GO
+  notes: 'A suggested opt-in or QR attendance. Agreed NO-GO as written: central biometric storage is a privacy and legal risk.'
+- id: L30
+  title: Log anomaly detector for small web apps
+  text: Reads application logs, learns normal patterns and alerts on unusual error spikes, for small teams without
+    an SRE.
+  profile: *id003
+  label_a: GO
+  label_b: PIVOT
+  label: GO
+  notes: 'B: Datadog/Sentry exist. Agreed GO: lightweight self-hosted version for small teams fits ML + Docker skills.'
+- id: L31
+  title: Recipe planner from what is in your fridge
+  text: Students enter what they have; the app suggests cheap recipes and a shopping list for the week.
+  profile: *id005
+  label_a: PIVOT
+  label_b: PIVOT
+  label: PIVOT
+  notes: 'SuperCook-style apps are common; needs a student budget angle.'
+- id: L32
+  title: Course timetable clash resolver
+  text: Imports the university timetable and finds section combinations without clashes, with preferences like no
+    8am classes.
+  profile: *id002
+  label_a: GO
+  label_b: INSUFFICIENT_EVIDENCE
+  label: INSUFFICIENT_EVIDENCE
+  notes: 'A: feasible if the timetable can be imported. Agreed INSUFFICIENT_EVIDENCE: no evidence the university timetable is exportable.'
+- id: L33
+  title: Startup idea validator
+  text: A tool that scores startup ideas using evidence from Hacker News and GitHub and gives a go or no-go verdict.
+  profile: *id003
+  label_a: PIVOT
+  label_b: PIVOT
+  label: PIVOT
+  notes: 'Several idea validators exist (including this project); needs a narrower audience.'
+- id: L34
+  title: Interview practice with an AI interviewer
+  text: Mock technical interviews by voice with follow-up questions and a rubric-based score after each answer.
+  profile: *id004
+  label_a: PIVOT
+  label_b: PIVOT
+  label: PIVOT
+  notes: 'Crowded market of AI mock interviewers; differentiate (e.g. one course or role).'
+- id: L35
+  title: Electricity usage dashboard for hostels
+  text: Reads smart-meter exports for hostel rooms and shows each room its usage against others with tips to save.
+  profile: *id001
+  label_a: INSUFFICIENT_EVIDENCE
+  label_b: INSUFFICIENT_EVIDENCE
+  label: INSUFFICIENT_EVIDENCE
+  notes: 'Depends on smart-meter exports the hostel may not provide; no evidence either way.'
+- id: L36
+  title: Plagiarism checker for code assignments
+  text: Compares students' code submissions structurally (not just text) to find likely copying, for course staff.
+  profile: *id003
+  label_a: PIVOT
+  label_b: NO-GO
+  label: PIVOT
+  notes: 'B: MOSS and JPlag are free and established. Agreed PIVOT: integrate with course tooling or explain matches better.'
+- id: L37
+  title: Blockchain-based degree certificates
+  text: Universities issue degree certificates as NFTs on a public blockchain so employers can verify them.
+  profile: *id004
+  label_a: NO-GO
+  label_b: PIVOT
+  label: NO-GO
+  notes: 'B suggested a private verifiable-credentials approach. Agreed NO-GO as written: public NFTs leak personal data and Blockcerts already exists.'
+- id: L38
+  title: Accessible PDF converter for visually impaired students
+  text: Converts lecture PDFs into accessible HTML with proper headings, alt text for figures and math read aloud.
+  profile: *id003
+  label_a: GO
+  label_b: PIVOT
+  label: GO
+  notes: 'B: reading math aloud is hard. Agreed GO with math as a stretch goal; strong need for accessibility.'
+- id: L39
+  title: Sleep tracker using phone sensors
+  text: An Android app that estimates sleep phases from accelerometer and microphone data and suggests a bedtime.
+  profile: *id005
+  label_a: PIVOT
+  label_b: NO-GO
+  label: PIVOT
+  notes: 'B: Sleep as Android exists and phone-only sleep staging is inaccurate. Agreed PIVOT: focus on bedtime suggestions, not phases.'
+- id: L40
+  title: Kanban board for student teams
+  text: A Trello-like kanban board for student project teams.
+  profile: *id002
+  label_a: NO-GO
+  label_b: PIVOT
+  label: NO-GO
+  notes: 'A: Trello and GitHub Projects are free and enough. Agreed NO-GO: no reason to switch.'

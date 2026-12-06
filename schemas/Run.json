@@ -1,5 +1,111 @@
 {
   "$defs": {
+    "Approval": {
+      "description": "An expensive step waiting for the student's yes or no (U4).",
+      "properties": {
+        "budget_tokens": {
+          "title": "Budget Tokens",
+          "type": "integer"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "estimated_tokens": {
+          "title": "Estimated Tokens",
+          "type": "integer"
+        },
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "tokens_used": {
+          "title": "Tokens Used",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "step",
+        "description",
+        "estimated_tokens",
+        "tokens_used",
+        "budget_tokens"
+      ],
+      "title": "Approval",
+      "type": "object"
+    },
+    "Budget": {
+      "properties": {
+        "budget_tokens": {
+          "title": "Budget Tokens",
+          "type": "integer"
+        },
+        "max_steps": {
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "pages_budget": {
+          "default": 0,
+          "title": "Pages Budget",
+          "type": "integer"
+        },
+        "steps": {
+          "default": 0,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "tokens_used": {
+          "default": 0,
+          "title": "Tokens Used",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "budget_tokens",
+        "max_steps"
+      ],
+      "title": "Budget",
+      "type": "object"
+    },
+    "DebateRound": {
+      "properties": {
+        "defeated": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "title -> accepted objections",
+          "title": "Defeated",
+          "type": "object"
+        },
+        "proposed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Proposed",
+          "type": "array"
+        },
+        "round": {
+          "title": "Round",
+          "type": "integer"
+        },
+        "survived": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Survived",
+          "type": "array"
+        }
+      },
+      "required": [
+        "round",
+        "proposed"
+      ],
+      "title": "DebateRound",
+      "type": "object"
+    },
     "Dimension": {
       "enum": [
         "demand_pain",
@@ -86,6 +192,109 @@
       "title": "DimensionScore",
       "type": "object"
     },
+    "DiscoverIdea": {
+      "properties": {
+        "gap_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gap Evidence Ids",
+          "type": "array"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "niche": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Niche"
+        },
+        "rank": {
+          "title": "Rank",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "stability": {
+          "$ref": "#/$defs/Stability"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "rank",
+        "idea_id",
+        "title",
+        "text",
+        "verdict",
+        "stability",
+        "score",
+        "reason"
+      ],
+      "title": "DiscoverIdea",
+      "type": "object"
+    },
+    "DiscoverResult": {
+      "properties": {
+        "ideas": {
+          "items": {
+            "$ref": "#/$defs/DiscoverIdea"
+          },
+          "title": "Ideas",
+          "type": "array"
+        },
+        "niches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Niches",
+          "type": "array"
+        },
+        "rounds": {
+          "items": {
+            "$ref": "#/$defs/DebateRound"
+          },
+          "title": "Rounds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ideas",
+        "rounds"
+      ],
+      "title": "DiscoverResult",
+      "type": "object"
+    },
     "EvidenceItem": {
       "additionalProperties": false,
       "description": "A chunk of a card, returned by M6 search (Guide \u00a72.2). Every claim cites evidence_id.",
@@ -122,6 +331,19 @@
           "title": "Quote",
           "type": "string"
         },
+        "rank_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Score the results were ordered by (RRF or reranker)",
+          "title": "Rank Score"
+        },
         "retrieved_at": {
           "format": "date-time",
           "title": "Retrieved At",
@@ -137,7 +359,7 @@
             }
           ],
           "default": null,
-          "description": "Retrieval similarity, higher is closer",
+          "description": "Cosine similarity to the query (0..1), whatever the search mode",
           "title": "Score"
         },
         "source": {
@@ -243,6 +465,142 @@
       "title": "Gates",
       "type": "object"
     },
+    "Objection": {
+      "additionalProperties": false,
+      "description": "An argument against an idea on one dimension, which must cite evidence (from the Skeptic,\nor from a student pressing \"Challenge\").",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "objection_id": {
+          "title": "Objection Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objection_id",
+        "dimension",
+        "text"
+      ],
+      "title": "Objection",
+      "type": "object"
+    },
+    "Pending": {
+      "properties": {
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Approval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "enum": [
+            "question",
+            "approval"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Pending",
+      "type": "object"
+    },
+    "Question": {
+      "description": "Asked only when the answer could change the result (here: the feasibility gate flips).",
+      "properties": {
+        "options": {
+          "items": {
+            "$ref": "#/$defs/QuestionOption"
+          },
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "text",
+        "reason",
+        "options"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "QuestionOption": {
+      "properties": {
+        "append_text": {
+          "description": "Added to the idea text when chosen",
+          "title": "Append Text",
+          "type": "string"
+        },
+        "estimated_hours": {
+          "title": "Estimated Hours",
+          "type": "number"
+        },
+        "feasibility_pass": {
+          "title": "Feasibility Pass",
+          "type": "boolean"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "append_text",
+        "estimated_hours",
+        "feasibility_pass"
+      ],
+      "title": "QuestionOption",
+      "type": "object"
+    },
     "RunKind": {
       "enum": [
         "validate",
@@ -344,6 +702,17 @@
           },
           "title": "Missing Dimensions",
           "type": "array"
+        },
+        "penalties": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Score points removed per dimension by accepted objections",
+          "propertyNames": {
+            "$ref": "#/$defs/Dimension"
+          },
+          "title": "Penalties",
+          "type": "object"
         },
         "reasons": {
           "description": "Plain-language why, in order",
@@ -557,6 +926,31 @@
   },
   "description": "Status of a Discover or Validate run (GET /runs/{id}).",
   "properties": {
+    "budget": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Budget"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "cache_hit": {
+      "default": false,
+      "description": "The verdict came from the cache (same inputs and versions)",
+      "title": "Cache Hit",
+      "type": "boolean"
+    },
+    "cached_steps": {
+      "description": "Steps reused from the step cache",
+      "items": {
+        "type": "string"
+      },
+      "title": "Cached Steps",
+      "type": "array"
+    },
     "cost_usd": {
       "default": 0.0,
       "title": "Cost Usd",
@@ -578,6 +972,17 @@
       ],
       "default": null,
       "title": "Current Step"
+    },
+    "discover": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DiscoverResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "error": {
       "anyOf": [
@@ -613,6 +1018,25 @@
     },
     "kind": {
       "$ref": "#/$defs/RunKind"
+    },
+    "objections": {
+      "description": "Objections the critic accepted",
+      "items": {
+        "$ref": "#/$defs/Objection"
+      },
+      "title": "Objections",
+      "type": "array"
+    },
+    "pending": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Pending"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "run_id": {
       "title": "Run Id",

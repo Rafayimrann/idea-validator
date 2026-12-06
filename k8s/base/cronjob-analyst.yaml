@@ -1,0 +1,36 @@
+# M7 monthly niche build: cluster the cards, name niches (bulk model through M5), monthly counts, slopes, gaps.
+# Weekly so new cards show up in niches soon; each build is a new analyst_builds row and the API serves the latest.
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: analyst-build }
+spec:
+  schedule: "41 3 * * 1"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        metadata: { labels: { app: analyst-build, part-of: idea-validator } }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: analyst-build
+              image: analyst
+              command: ["python", "-m", "analyst_svc.build"]
+              env:
+                - name: DATABASE_URL
+                  valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL } }
+                - { name: TOOLS_URL, value: "http://tools:8000" }
+                - { name: TRACE_URL, value: "http://trace:8000" }
+                - { name: PROMPTS_DIR, value: "/app/prompts" }
+                - name: LLM_BULK_MODEL
+                  valueFrom: { configMapKeyRef: { name: app-config, key: LLM_BULK_MODEL } }
+              resources: { requests: { cpu: 100m, memory: 384Mi }, limits: { cpu: 1000m, memory: 1536Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+              volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: work, mountPath: /app/results }]
+          volumes: [{ name: tmp, emptyDir: {} }, { name: work, emptyDir: {} }]

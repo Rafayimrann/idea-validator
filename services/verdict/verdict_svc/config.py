@@ -29,6 +29,9 @@ class EngineConfig:
     whatif_step: float
     whatif_max_suggestions: int
     whatif_max_pair_delta: float
+    penalty_per_objection: float
+    max_penalty: float
+    confidence_penalty: float
     presets: dict[Goal, dict[Dimension, float]]
 
     @classmethod
@@ -48,6 +51,7 @@ class EngineConfig:
         g = raw["gates"]
         s = raw["sensitivity"]
         w = raw["whatif"]
+        ch = raw.get("challenge", {})
         return cls(
             engine_version=raw["engine_version"],
             weights_version=raw["weights_version"],
@@ -64,6 +68,9 @@ class EngineConfig:
             whatif_step=float(w["step"]),
             whatif_max_suggestions=int(w["max_suggestions"]),
             whatif_max_pair_delta=float(w["max_pair_delta"]),
+            penalty_per_objection=float(ch.get("penalty_per_objection", 0.5)),
+            max_penalty=float(ch.get("max_penalty", 1.0)),
+            confidence_penalty=float(ch.get("confidence_penalty", 0.1)),
             presets=presets,
         )
 

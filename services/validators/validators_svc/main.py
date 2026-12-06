@@ -6,9 +6,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from contracts import ScoreRequest, ScoreResponse
+from contracts import Question, QuestionsRequest, ScoreRequest, ScoreResponse
 from svc_common.app import create_app
 from svc_common.tools_client import ToolsClient
+from validators_svc.questions import questions_for
 from validators_svc.rubrics import RubricSet
 from validators_svc.scorers import Validators
 
@@ -22,7 +23,7 @@ state = State()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    backend = os.environ.get("SCORER_BACKEND", "auto")  # auto | llm | heuristic
+    backend = os.environ.get("SCORER_BACKEND", "auto")  # auto | llm | heuristic | finetuned
     tools = (
         None
         if backend == "heuristic"
@@ -47,6 +48,13 @@ async def rubrics() -> dict[str, object]:
     rs = state.validators.rubrics
     return {
         "set_version": rs.set_version,
+        "prompts_version": state.validators.reg.set_version,
+        "backend": state.validators.backend,
         "rubrics": {d.value: r.ref for d, r in rs.rubrics.items()},
         "scorers": {k: [d.value for d in v] for k, v in rs.scorers.items()},
     }
+
+
+@app.post("/questions", response_model=list[Question])
+async def questions(req: QuestionsRequest) -> list[Question]:
+    return questions_for(req.idea, req.profile)

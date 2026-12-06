@@ -6,7 +6,9 @@ import { ProfileForm } from "./ProfileForm";
 describe("ProfileForm", () => {
   it("sends a typed profile and shows available hours", async () => {
     const saved: ProfileIn[] = [];
-    render(<ProfileForm initial={null} onSave={async (p) => void saved.push(p)} />);
+    render(
+      <ProfileForm initial={null} onSave={async (p) => void saved.push(p)} />,
+    );
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/Skills/), "python, react ,");
     await user.clear(screen.getByLabelText("Team size"));
@@ -25,7 +27,9 @@ describe("ProfileForm", () => {
         goal: "startup",
       },
     ]);
-    expect(await screen.findByRole("status")).toHaveTextContent("Profile saved.");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Profile saved.",
+    );
   });
 
   it("shows the server's error", async () => {

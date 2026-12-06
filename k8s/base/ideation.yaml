@@ -1,0 +1,59 @@
+# M8 ideation agents (Ideator, Gap Analyst, Skeptic).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ideation
+  labels: { app: ideation, part-of: idea-validator }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: ideation }
+  template:
+    metadata:
+      labels:
+        app: ideation
+        part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: ideation
+          image: ideation
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - { name: TRACE_URL, value: "http://trace:8000" }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; tune from `kubectl top pods` (docs/OPERATIONS.md)
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+            - { name: prompts, mountPath: /app/prompts, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: traces, emptyDir: {} }
+        - name: prompts
+          configMap: { name: prompts }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ideation, labels: { app: ideation } }
+spec:
+  selector: { app: ideation }
+  ports: [{ name: http, port: 8000, targetPort: http }]

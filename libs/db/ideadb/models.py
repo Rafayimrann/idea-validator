@@ -12,6 +12,7 @@ from typing import Any, ClassVar
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
+    Computed,
     Date,
     DateTime,
     Float,
@@ -22,7 +23,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 EMBED_DIM = 384  # BAAI/bge-small-en-v1.5. Changing models means a migration and re-embedding.
@@ -159,6 +160,32 @@ class TraceIndex(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
+class TraceRow(Base):
+    """M13: every TraceRecord from every service, shipped to the trace service. No foreign key to runs:
+    scouts, analyst builds and eval jobs trace under run ids that are not student runs."""
+
+    __tablename__ = "trace_records"
+    __table_args__ = (Index("ix_trace_records_run_ts", "run_id", "ts"),)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(String(80))
+    step_id: Mapped[int] = mapped_column(BigInteger)
+    parent_step: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    agent: Mapped[str] = mapped_column(String(60))
+    kind: Mapped[str] = mapped_column(String(20))
+    tool: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    input: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    output: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    retries: Mapped[int] = mapped_column(Integer, default=0)
+    model: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    cache_hit: Mapped[bool] = mapped_column(default=False)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 # ------------------------------------------------------------------ knowledge base (M6)
 
 
@@ -201,6 +228,7 @@ class Chunk(Base):
             postgresql_using="hnsw",
             postgresql_ops={"embedding": "vector_cosine_ops"},
         ),
+        Index("ix_chunks_tsv", "tsv", postgresql_using="gin"),
     )
     chunk_id: Mapped[str] = mapped_column(String(60), primary_key=True)  # card_x#c0
     card_id: Mapped[str] = mapped_column(ForeignKey("cards.id", ondelete="CASCADE"), index=True)
@@ -210,6 +238,8 @@ class Chunk(Base):
     embed_model: Mapped[str] = mapped_column(String(100))
     source: Mapped[str] = mapped_column(String(40), index=True)
     published_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Keyword search (Phase 2 hybrid search): kept up to date by Postgres itself.
+    tsv: Mapped[Any] = mapped_column(TSVECTOR, Computed("to_tsvector('english', text)", persisted=True))
 
 
 class IngestionRun(Base):
@@ -222,3 +252,62 @@ class IngestionRun(Base):
     chunks: Mapped[int] = mapped_column(Integer, default=0)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+# ------------------------------------------------------------------ niches and trends (M7)
+
+
+class AnalystBuild(Base):
+    __tablename__ = "analyst_builds"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("nb"))
+    n_cards: Mapped[int] = mapped_column(Integer, default=0)
+    n_niches: Mapped[int] = mapped_column(Integer, default=0)
+    noise: Mapped[int] = mapped_column(Integer, default=0)
+    params: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class NicheRow(Base):
+    __tablename__ = "niches"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    build_id: Mapped[str] = mapped_column(ForeignKey("analyst_builds.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default="")
+    keywords: Mapped[list[str]] = mapped_column(default=list)
+    size: Mapped[int] = mapped_column(Integer)
+    supply: Mapped[int] = mapped_column(Integer)
+    demand: Mapped[int] = mapped_column(Integer)
+    trend_slope: Mapped[float] = mapped_column(Float)
+    status: Mapped[str] = mapped_column(String(20))
+    label_source: Mapped[str] = mapped_column(String(20), default="keywords")
+    centroid: Mapped[Any] = mapped_column(Vector(EMBED_DIM))
+
+
+class NicheStat(Base):
+    __tablename__ = "niche_stats"
+    __table_args__ = (UniqueConstraint("niche_id", "month"),)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    niche_id: Mapped[str] = mapped_column(ForeignKey("niches.id", ondelete="CASCADE"), index=True)
+    month: Mapped[date] = mapped_column(Date)
+    launches: Mapped[int] = mapped_column(Integer)
+    mentions: Mapped[int] = mapped_column(Integer)
+    share: Mapped[float] = mapped_column(Float)
+
+
+class CardNiche(Base):
+    __tablename__ = "card_niches"
+    card_id: Mapped[str] = mapped_column(ForeignKey("cards.id", ondelete="CASCADE"), primary_key=True)
+    niche_id: Mapped[str] = mapped_column(ForeignKey("niches.id", ondelete="CASCADE"), primary_key=True)
+
+
+class GapRow(Base):
+    __tablename__ = "gaps"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("gap"))
+    niche_id: Mapped[str] = mapped_column(ForeignKey("niches.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(300))
+    description: Mapped[str] = mapped_column(Text)
+    evidence_ids: Mapped[list[str]] = mapped_column()
+    demand: Mapped[int] = mapped_column(Integer)
+    supply: Mapped[int] = mapped_column(Integer)
+    score: Mapped[float] = mapped_column(Float)

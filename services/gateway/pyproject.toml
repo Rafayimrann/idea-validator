@@ -7,7 +7,7 @@ name = "idea-gateway"
 version = "0.1.0"
 description = "M1 API Gateway: auth, profile, validate, runs"
 requires-python = ">=3.12"
-dependencies = ["idea-contracts", "idea-svc-common", "idea-db", "argon2-cffi==25.1.0", "pyjwt==2.15.1"]
+dependencies = ["idea-contracts", "idea-svc-common", "idea-db", "argon2-cffi==25.1.0", "pyjwt==2.15.1", "redis==8.2.0"]
 
 [tool.setuptools.packages.find]
 include = ["gateway_svc*"]

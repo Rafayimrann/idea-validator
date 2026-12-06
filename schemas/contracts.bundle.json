@@ -19,6 +19,208 @@
       "title": "Abstention",
       "type": "object"
     },
+    "AnswerItem": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "value"
+      ],
+      "title": "AnswerItem",
+      "type": "object"
+    },
+    "AnswerRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "answers": {
+          "items": {
+            "$ref": "#/$defs/AnswerItem"
+          },
+          "minItems": 1,
+          "title": "Answers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "answers"
+      ],
+      "title": "AnswerRequest",
+      "type": "object"
+    },
+    "Approval": {
+      "description": "An expensive step waiting for the student's yes or no (U4).",
+      "properties": {
+        "budget_tokens": {
+          "title": "Budget Tokens",
+          "type": "integer"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "estimated_tokens": {
+          "title": "Estimated Tokens",
+          "type": "integer"
+        },
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "tokens_used": {
+          "title": "Tokens Used",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "step",
+        "description",
+        "estimated_tokens",
+        "tokens_used",
+        "budget_tokens"
+      ],
+      "title": "Approval",
+      "type": "object"
+    },
+    "ApproveRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "approve": {
+          "title": "Approve",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "approve"
+      ],
+      "title": "ApproveRequest",
+      "type": "object"
+    },
+    "Budget": {
+      "properties": {
+        "budget_tokens": {
+          "title": "Budget Tokens",
+          "type": "integer"
+        },
+        "max_steps": {
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "pages_budget": {
+          "default": 0,
+          "title": "Pages Budget",
+          "type": "integer"
+        },
+        "steps": {
+          "default": 0,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "tokens_used": {
+          "default": 0,
+          "title": "Tokens Used",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "budget_tokens",
+        "max_steps"
+      ],
+      "title": "Budget",
+      "type": "object"
+    },
+    "ChallengeClaimRequest": {
+      "additionalProperties": false,
+      "description": "U8: press \"Challenge\" on one dimension's claim of a version's verdict.",
+      "properties": {
+        "dimension": {
+          "title": "Dimension",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "dimension"
+      ],
+      "title": "ChallengeClaimRequest",
+      "type": "object"
+    },
+    "ChallengeRequest": {
+      "description": "M12 POST /challenge: keep only objections backed by real evidence.",
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "idea": {
+          "$ref": "#/$defs/IdeaInput"
+        },
+        "objections": {
+          "items": {
+            "$ref": "#/$defs/Objection"
+          },
+          "title": "Objections",
+          "type": "array"
+        },
+        "run_id": {
+          "default": "",
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idea",
+        "objections",
+        "evidence"
+      ],
+      "title": "ChallengeRequest",
+      "type": "object"
+    },
+    "ChallengeResponse": {
+      "properties": {
+        "accepted": {
+          "items": {
+            "$ref": "#/$defs/Objection"
+          },
+          "title": "Accepted",
+          "type": "array"
+        },
+        "model": {
+          "default": "",
+          "title": "Model",
+          "type": "string"
+        },
+        "verdicts": {
+          "items": {
+            "$ref": "#/$defs/ObjectionVerdict"
+          },
+          "title": "Verdicts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdicts",
+        "accepted"
+      ],
+      "title": "ChallengeResponse",
+      "type": "object"
+    },
     "CheckRequest": {
       "properties": {
         "claims": {
@@ -108,6 +310,150 @@
       "title": "Claim",
       "type": "object"
     },
+    "ClaimChallengeRequest": {
+      "description": "U8: the student presses \"Challenge\" on a score's claim. The critic re-checks it.",
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "run_id": {
+          "default": "",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "score": {
+          "$ref": "#/$defs/DimensionScore"
+        }
+      },
+      "required": [
+        "score",
+        "evidence"
+      ],
+      "title": "ClaimChallengeRequest",
+      "type": "object"
+    },
+    "ClaimChallengeResponse": {
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "outcome": {
+          "enum": [
+            "defended",
+            "removed"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "supporting_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dimension",
+        "outcome",
+        "reason"
+      ],
+      "title": "ClaimChallengeResponse",
+      "type": "object"
+    },
+    "CompareResponse": {
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/IdeaDetail"
+        },
+        "a_verdict": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "A Verdict"
+        },
+        "b": {
+          "$ref": "#/$defs/IdeaDetail"
+        },
+        "b_verdict": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "B Verdict"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/CompareRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "rows",
+        "a_verdict",
+        "b_verdict"
+      ],
+      "title": "CompareResponse",
+      "type": "object"
+    },
+    "CompareRow": {
+      "properties": {
+        "a": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "A"
+        },
+        "b": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "B"
+        },
+        "dimension": {
+          "title": "Dimension",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "a",
+        "b"
+      ],
+      "title": "CompareRow",
+      "type": "object"
+    },
     "Compute": {
       "enum": [
         "laptop",
@@ -116,6 +462,45 @@
       ],
       "title": "Compute",
       "type": "string"
+    },
+    "DebateRound": {
+      "properties": {
+        "defeated": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "title -> accepted objections",
+          "title": "Defeated",
+          "type": "object"
+        },
+        "proposed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Proposed",
+          "type": "array"
+        },
+        "round": {
+          "title": "Round",
+          "type": "integer"
+        },
+        "survived": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Survived",
+          "type": "array"
+        }
+      },
+      "required": [
+        "round",
+        "proposed"
+      ],
+      "title": "DebateRound",
+      "type": "object"
     },
     "Dimension": {
       "enum": [
@@ -203,6 +588,183 @@
       "title": "DimensionScore",
       "type": "object"
     },
+    "DiscoverIdea": {
+      "properties": {
+        "gap_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gap Evidence Ids",
+          "type": "array"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "niche": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Niche"
+        },
+        "rank": {
+          "title": "Rank",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "stability": {
+          "$ref": "#/$defs/Stability"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "rank",
+        "idea_id",
+        "title",
+        "text",
+        "verdict",
+        "stability",
+        "score",
+        "reason"
+      ],
+      "title": "DiscoverIdea",
+      "type": "object"
+    },
+    "DiscoverRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "default": 4,
+          "maximum": 6,
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "wish": {
+          "default": "",
+          "description": "A niche or topic, or empty for any",
+          "maxLength": 300,
+          "title": "Wish",
+          "type": "string"
+        }
+      },
+      "title": "DiscoverRequest",
+      "type": "object"
+    },
+    "DiscoverResult": {
+      "properties": {
+        "ideas": {
+          "items": {
+            "$ref": "#/$defs/DiscoverIdea"
+          },
+          "title": "Ideas",
+          "type": "array"
+        },
+        "niches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Niches",
+          "type": "array"
+        },
+        "rounds": {
+          "items": {
+            "$ref": "#/$defs/DebateRound"
+          },
+          "title": "Rounds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ideas",
+        "rounds"
+      ],
+      "title": "DiscoverResult",
+      "type": "object"
+    },
+    "EmbedRequest": {
+      "additionalProperties": false,
+      "description": "M6 POST /embed: the embedding model lives only in M6; other services ask it for vectors.",
+      "properties": {
+        "kind": {
+          "default": "query",
+          "enum": [
+            "query",
+            "passage"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "texts": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Texts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "texts"
+      ],
+      "title": "EmbedRequest",
+      "type": "object"
+    },
+    "EmbedResponse": {
+      "properties": {
+        "embed_model": {
+          "title": "Embed Model",
+          "type": "string"
+        },
+        "vectors": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Vectors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "vectors",
+        "embed_model"
+      ],
+      "title": "EmbedResponse",
+      "type": "object"
+    },
     "EvidenceItem": {
       "additionalProperties": false,
       "description": "A chunk of a card, returned by M6 search (Guide \u00a72.2). Every claim cites evidence_id.",
@@ -239,6 +801,19 @@
           "title": "Quote",
           "type": "string"
         },
+        "rank_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Score the results were ordered by (RRF or reranker)",
+          "title": "Rank Score"
+        },
         "retrieved_at": {
           "format": "date-time",
           "title": "Retrieved At",
@@ -254,7 +829,7 @@
             }
           ],
           "default": null,
-          "description": "Retrieval similarity, higher is closer",
+          "description": "Cosine similarity to the query (0..1), whatever the search mode",
           "title": "Score"
         },
         "source": {
@@ -283,10 +858,47 @@
     "FetchRequest": {
       "additionalProperties": false,
       "properties": {
+        "budget_pages": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Max pages this run may fetch",
+          "title": "Budget Pages"
+        },
         "caller": {
           "default": "unknown",
           "description": "Which module asked, for traces and budgets",
           "title": "Caller",
+          "type": "string"
+        },
+        "json_body": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "POST body (e.g. a GraphQL query)",
+          "title": "Json Body"
+        },
+        "method": {
+          "default": "GET",
+          "enum": [
+            "GET",
+            "POST"
+          ],
+          "title": "Method",
           "type": "string"
         },
         "params": {
@@ -295,6 +907,19 @@
           },
           "title": "Params",
           "type": "object"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Counts this fetch against the run's page budget",
+          "title": "Run Id"
         },
         "url": {
           "pattern": "^https://",
@@ -322,6 +947,12 @@
         "from_cache": {
           "title": "From Cache",
           "type": "boolean"
+        },
+        "injections_removed": {
+          "default": 0,
+          "description": "Instruction-like passages stripped by the sanitiser",
+          "title": "Injections Removed",
+          "type": "integer"
         },
         "status": {
           "title": "Status",
@@ -375,6 +1006,65 @@
         "score"
       ],
       "title": "Flip",
+      "type": "object"
+    },
+    "Gap": {
+      "description": "A niche where people describe a problem more often than products address it.",
+      "properties": {
+        "demand": {
+          "title": "Demand",
+          "type": "integer"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "niche_id": {
+          "title": "Niche Id",
+          "type": "string"
+        },
+        "niche_name": {
+          "title": "Niche Name",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "supply": {
+          "title": "Supply",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "niche_id",
+        "niche_name",
+        "title",
+        "description",
+        "evidence_ids",
+        "demand",
+        "supply",
+        "score"
+      ],
+      "title": "Gap",
       "type": "object"
     },
     "GateInputs": {
@@ -607,6 +1297,36 @@
       "title": "IdeaCard",
       "type": "object"
     },
+    "IdeaDetail": {
+      "properties": {
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/IdeaSource"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/VersionSummary"
+          },
+          "title": "Versions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "idea_id",
+        "title",
+        "source",
+        "versions"
+      ],
+      "title": "IdeaDetail",
+      "type": "object"
+    },
     "IdeaInput": {
       "additionalProperties": false,
       "properties": {
@@ -639,6 +1359,78 @@
         "text"
       ],
       "title": "IdeaInput",
+      "type": "object"
+    },
+    "IdeaProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "complaints": {
+          "description": "Added by the Gap Analyst",
+          "items": {
+            "type": "string"
+          },
+          "title": "Complaints",
+          "type": "array"
+        },
+        "gap_evidence_ids": {
+          "description": "Every idea cites its gap evidence",
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Gap Evidence Ids",
+          "type": "array"
+        },
+        "missing_features": {
+          "description": "Added by the Gap Analyst",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Features",
+          "type": "array"
+        },
+        "niche_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Niche Id"
+        },
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "round": {
+          "default": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 3000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "title",
+        "text",
+        "gap_evidence_ids"
+      ],
+      "title": "IdeaProposal",
       "type": "object"
     },
     "IdeaSource": {
@@ -680,6 +1472,101 @@
         "created_at"
       ],
       "title": "IdeaSummary",
+      "type": "object"
+    },
+    "IdeateRequest": {
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "gaps": {
+          "items": {
+            "$ref": "#/$defs/Gap"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "n": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "niches": {
+          "items": {
+            "$ref": "#/$defs/NicheMatch"
+          },
+          "title": "Niches",
+          "type": "array"
+        },
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        },
+        "rejected": {
+          "description": "Ideas the Skeptic defeated last round",
+          "items": {
+            "$ref": "#/$defs/IdeaProposal"
+          },
+          "title": "Rejected",
+          "type": "array"
+        },
+        "rejected_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rejected Reasons",
+          "type": "array"
+        },
+        "round": {
+          "default": 1,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "run_id": {
+          "default": "",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "wish": {
+          "default": "",
+          "description": "Niche the student asked for, if any",
+          "maxLength": 500,
+          "title": "Wish",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile"
+      ],
+      "title": "IdeateRequest",
+      "type": "object"
+    },
+    "IdeateResponse": {
+      "properties": {
+        "ideas": {
+          "items": {
+            "$ref": "#/$defs/IdeaProposal"
+          },
+          "title": "Ideas",
+          "type": "array"
+        },
+        "model": {
+          "default": "",
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ideas"
+      ],
+      "title": "IdeateResponse",
       "type": "object"
     },
     "IndexRequest": {
@@ -759,6 +1646,20 @@
       "additionalProperties": false,
       "description": "Every hosted-model call goes through M5 (the only module with internet access).",
       "properties": {
+        "budget_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Max tokens this run may use",
+          "title": "Budget Tokens"
+        },
         "caller": {
           "default": "unknown",
           "title": "Caller",
@@ -793,9 +1694,42 @@
           "title": "Messages",
           "type": "array"
         },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Override the default model (e.g. a cheaper one)",
+          "title": "Model"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Counts tokens against the run's budget",
+          "title": "Run Id"
+        },
         "system": {
           "title": "System",
           "type": "string"
+        },
+        "temperature": {
+          "default": 0.0,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
         }
       },
       "required": [
@@ -807,6 +1741,11 @@
     },
     "LLMResponse": {
       "properties": {
+        "cache_hit": {
+          "default": false,
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
         "cost_usd": {
           "title": "Cost Usd",
           "type": "number"
@@ -817,6 +1756,11 @@
         },
         "model": {
           "title": "Model",
+          "type": "string"
+        },
+        "provider": {
+          "default": "",
+          "title": "Provider",
           "type": "string"
         },
         "stop_reason": {
@@ -875,6 +1819,393 @@
         "password"
       ],
       "title": "LoginRequest",
+      "type": "object"
+    },
+    "ModelScoreRequest": {
+      "description": "M9 -> M10 POST /score: one dimension, in the prompt format the fine-tuned model was trained on.",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "description": "Ids the reply may cite",
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "rubric_ref": {
+          "title": "Rubric Ref",
+          "type": "string"
+        },
+        "run_id": {
+          "default": "",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "system": {
+          "title": "System",
+          "type": "string"
+        },
+        "user": {
+          "title": "User",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "rubric_ref",
+        "system",
+        "user",
+        "evidence_ids"
+      ],
+      "title": "ModelScoreRequest",
+      "type": "object"
+    },
+    "ModelScoreResponse": {
+      "properties": {
+        "attempts": {
+          "default": 1,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "fallback_used": {
+          "default": false,
+          "description": "True when M10 fell back to the hosted model",
+          "title": "Fallback Used",
+          "type": "boolean"
+        },
+        "latency_ms": {
+          "default": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "tokens_in": {
+          "default": 0,
+          "title": "Tokens In",
+          "type": "integer"
+        },
+        "tokens_out": {
+          "default": 0,
+          "title": "Tokens Out",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "score",
+        "confidence",
+        "evidence_ids",
+        "reason",
+        "model"
+      ],
+      "title": "ModelScoreResponse",
+      "type": "object"
+    },
+    "Niche": {
+      "properties": {
+        "demand": {
+          "description": "Problem and question posts (demand signals)",
+          "title": "Demand",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "example_cards": {
+          "description": "Card ids",
+          "items": {
+            "type": "string"
+          },
+          "title": "Example Cards",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "label_source": {
+          "default": "keywords",
+          "enum": [
+            "llm",
+            "keywords"
+          ],
+          "title": "Label Source",
+          "type": "string"
+        },
+        "months": {
+          "items": {
+            "$ref": "#/$defs/NicheMonth"
+          },
+          "title": "Months",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "size": {
+          "description": "Cards in the niche",
+          "title": "Size",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "rising",
+            "flat",
+            "saturated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "supply": {
+          "description": "Launched products / repositories (competition)",
+          "title": "Supply",
+          "type": "integer"
+        },
+        "trend_slope": {
+          "description": "Relative monthly growth of the niche's share of launches",
+          "title": "Trend Slope",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "size",
+        "supply",
+        "demand",
+        "trend_slope",
+        "status"
+      ],
+      "title": "Niche",
+      "type": "object"
+    },
+    "NicheMatch": {
+      "properties": {
+        "niche": {
+          "$ref": "#/$defs/Niche"
+        },
+        "similarity": {
+          "title": "Similarity",
+          "type": "number"
+        }
+      },
+      "required": [
+        "niche",
+        "similarity"
+      ],
+      "title": "NicheMatch",
+      "type": "object"
+    },
+    "NicheMatchRequest": {
+      "properties": {
+        "k": {
+          "default": 3,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 5000,
+          "minLength": 3,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "NicheMatchRequest",
+      "type": "object"
+    },
+    "NicheMatchResponse": {
+      "properties": {
+        "build_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Build Id"
+        },
+        "matches": {
+          "items": {
+            "$ref": "#/$defs/NicheMatch"
+          },
+          "title": "Matches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "matches"
+      ],
+      "title": "NicheMatchResponse",
+      "type": "object"
+    },
+    "NicheMonth": {
+      "properties": {
+        "launches": {
+          "description": "Products launched in this niche that month (supply)",
+          "title": "Launches",
+          "type": "integer"
+        },
+        "mentions": {
+          "description": "Problem posts / questions in this niche that month (demand)",
+          "title": "Mentions",
+          "type": "integer"
+        },
+        "month": {
+          "format": "date",
+          "title": "Month",
+          "type": "string"
+        },
+        "share": {
+          "description": "Niche launches / all launches that month",
+          "title": "Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "launches",
+        "mentions",
+        "share"
+      ],
+      "title": "NicheMonth",
+      "type": "object"
+    },
+    "Objection": {
+      "additionalProperties": false,
+      "description": "An argument against an idea on one dimension, which must cite evidence (from the Skeptic,\nor from a student pressing \"Challenge\").",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "objection_id": {
+          "title": "Objection Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objection_id",
+        "dimension",
+        "text"
+      ],
+      "title": "Objection",
+      "type": "object"
+    },
+    "ObjectionVerdict": {
+      "properties": {
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "objection_id": {
+          "title": "Objection Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objection_id",
+        "accepted",
+        "reason"
+      ],
+      "title": "ObjectionVerdict",
+      "type": "object"
+    },
+    "Pending": {
+      "properties": {
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Approval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "enum": [
+            "question",
+            "approval"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Pending",
       "type": "object"
     },
     "Profile": {
@@ -998,6 +2329,108 @@
       "title": "ProfileIn",
       "type": "object"
     },
+    "Question": {
+      "description": "Asked only when the answer could change the result (here: the feasibility gate flips).",
+      "properties": {
+        "options": {
+          "items": {
+            "$ref": "#/$defs/QuestionOption"
+          },
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "text",
+        "reason",
+        "options"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "QuestionOption": {
+      "properties": {
+        "append_text": {
+          "description": "Added to the idea text when chosen",
+          "title": "Append Text",
+          "type": "string"
+        },
+        "estimated_hours": {
+          "title": "Estimated Hours",
+          "type": "number"
+        },
+        "feasibility_pass": {
+          "title": "Feasibility Pass",
+          "type": "boolean"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "append_text",
+        "estimated_hours",
+        "feasibility_pass"
+      ],
+      "title": "QuestionOption",
+      "type": "object"
+    },
+    "RailRequest": {
+      "properties": {
+        "text": {
+          "maxLength": 20000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "RailRequest",
+      "type": "object"
+    },
+    "RailResponse": {
+      "description": "Input rail for student text: instruction-like text is rejected before any agent sees it.",
+      "properties": {
+        "allowed": {
+          "title": "Allowed",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "allowed"
+      ],
+      "title": "RailResponse",
+      "type": "object"
+    },
     "RegisterRequest": {
       "additionalProperties": false,
       "properties": {
@@ -1094,6 +2527,31 @@
     "Run": {
       "description": "Status of a Discover or Validate run (GET /runs/{id}).",
       "properties": {
+        "budget": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Budget"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cache_hit": {
+          "default": false,
+          "description": "The verdict came from the cache (same inputs and versions)",
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "cached_steps": {
+          "description": "Steps reused from the step cache",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cached Steps",
+          "type": "array"
+        },
         "cost_usd": {
           "default": 0.0,
           "title": "Cost Usd",
@@ -1115,6 +2573,17 @@
           ],
           "default": null,
           "title": "Current Step"
+        },
+        "discover": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiscoverResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "error": {
           "anyOf": [
@@ -1150,6 +2619,25 @@
         },
         "kind": {
           "$ref": "#/$defs/RunKind"
+        },
+        "objections": {
+          "description": "Objections the critic accepted",
+          "items": {
+            "$ref": "#/$defs/Objection"
+          },
+          "title": "Objections",
+          "type": "array"
+        },
+        "pending": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pending"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "run_id": {
           "title": "Run Id",
@@ -1206,7 +2694,7 @@
     },
     "RunEvent": {
       "additionalProperties": false,
-      "description": "Live progress event (SSE in Phase 2). Phase 1 stores them; the UI polls GET /runs/{id}.",
+      "description": "Live progress event, streamed to the UI over SSE (GET /runs/{id}/events).",
       "properties": {
         "agent": {
           "anyOf": [
@@ -1256,7 +2744,7 @@
           "type": "string"
         },
         "type": {
-          "pattern": "^(status|step_started|step_finished|tool_call|llm_call|error)$",
+          "pattern": "^(status|step_started|step_finished|tool_call|llm_call|error|question|approval|cache_hit|agent|budget)$",
           "title": "Type",
           "type": "string"
         }
@@ -1293,6 +2781,19 @@
     "ScoreRequest": {
       "description": "M3 -> M9: score one idea version for one student.",
       "properties": {
+        "budget_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Token budget left for this run",
+          "title": "Budget Tokens"
+        },
         "evidence": {
           "items": {
             "$ref": "#/$defs/EvidenceItem"
@@ -1302,6 +2803,18 @@
         },
         "idea": {
           "$ref": "#/$defs/IdeaInput"
+        },
+        "niche": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NicheMatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Nearest niche from M7, for trend features"
         },
         "profile": {
           "$ref": "#/$defs/Profile"
@@ -1334,8 +2847,21 @@
           "title": "Cost Usd",
           "type": "number"
         },
+        "fallback_scorers": {
+          "description": "Scorers that should have used a model but fell back to the heuristic (timeout, model error, rate limit). M3 does not cache such results, so the next run tries the model again.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Fallback Scorers",
+          "type": "array"
+        },
         "gate_inputs": {
           "$ref": "#/$defs/GateInputs"
+        },
+        "prompts_version": {
+          "default": "",
+          "title": "Prompts Version",
+          "type": "string"
         },
         "rubrics_version": {
           "default": "",
@@ -1425,6 +2951,18 @@
           "title": "K",
           "type": "integer"
         },
+        "mode": {
+          "default": "hybrid_rerank",
+          "description": "vector only, keyword only, both merged with RRF, or RRF then cross-encoder rerank",
+          "enum": [
+            "vector",
+            "keyword",
+            "hybrid",
+            "hybrid_rerank"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
         "query": {
           "maxLength": 2000,
           "minLength": 2,
@@ -1450,6 +2988,23 @@
           },
           "title": "Items",
           "type": "array"
+        },
+        "mode": {
+          "default": "vector",
+          "title": "Mode",
+          "type": "string"
+        },
+        "reranker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reranker"
         }
       },
       "required": [
@@ -1482,6 +3037,59 @@
         "flipped"
       ],
       "title": "Sensitivity",
+      "type": "object"
+    },
+    "SkepticRequest": {
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "idea": {
+          "$ref": "#/$defs/IdeaInput"
+        },
+        "max_objections": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Max Objections",
+          "type": "integer"
+        },
+        "run_id": {
+          "default": "",
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idea",
+        "evidence"
+      ],
+      "title": "SkepticRequest",
+      "type": "object"
+    },
+    "SkepticResponse": {
+      "properties": {
+        "model": {
+          "default": "",
+          "title": "Model",
+          "type": "string"
+        },
+        "objections": {
+          "items": {
+            "$ref": "#/$defs/Objection"
+          },
+          "title": "Objections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "objections"
+      ],
+      "title": "SkepticResponse",
       "type": "object"
     },
     "Stability": {
@@ -1739,6 +3347,17 @@
           "title": "Missing Dimensions",
           "type": "array"
         },
+        "penalties": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Score points removed per dimension by accepted objections",
+          "propertyNames": {
+            "$ref": "#/$defs/Dimension"
+          },
+          "title": "Penalties",
+          "type": "object"
+        },
         "reasons": {
           "description": "Plain-language why, in order",
           "items": {
@@ -1850,6 +3469,14 @@
       "additionalProperties": false,
       "description": "M3 -> M11 POST /verdict.",
       "properties": {
+        "accepted_objections": {
+          "description": "Objections the critic accepted; M11 applies the \u00a75.3 penalties",
+          "items": {
+            "$ref": "#/$defs/Objection"
+          },
+          "title": "Accepted Objections",
+          "type": "array"
+        },
         "gate_inputs": {
           "$ref": "#/$defs/GateInputs"
         },
@@ -1858,6 +3485,11 @@
         },
         "idea_id": {
           "title": "Idea Id",
+          "type": "string"
+        },
+        "prompts_version": {
+          "default": "",
+          "title": "Prompts Version",
           "type": "string"
         },
         "rubrics_version": {
@@ -1912,6 +3544,102 @@
       "title": "VerdictRequest",
       "type": "object"
     },
+    "VersionSummary": {
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Run Id"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "stability": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stability"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Verdict"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "text",
+        "created_at",
+        "run_id",
+        "status",
+        "verdict",
+        "stability",
+        "score",
+        "confidence"
+      ],
+      "title": "VersionSummary",
+      "type": "object"
+    },
     "Versions": {
       "properties": {
         "engine": {
@@ -1938,6 +3666,36 @@
         "engine"
       ],
       "title": "Versions",
+      "type": "object"
+    },
+    "WhatIfApplyRequest": {
+      "additionalProperties": false,
+      "description": "U7: apply one \"what would make this GO\" suggestion -> a new version, re-scored.",
+      "properties": {
+        "note": {
+          "default": "",
+          "description": "How the student will make the change",
+          "maxLength": 1000,
+          "title": "Note",
+          "type": "string"
+        },
+        "suggestion": {
+          "default": 0,
+          "description": "Index into the verdict's what_would_make_go",
+          "minimum": 0,
+          "title": "Suggestion",
+          "type": "integer"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "WhatIfApplyRequest",
       "type": "object"
     },
     "WhatIfChange": {

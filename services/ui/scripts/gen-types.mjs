@@ -8,6 +8,21 @@ const bundlePath = new URL("../../../schemas/contracts.bundle.json", import.meta
 const outPath = new URL("../src/contracts.ts", import.meta.url);
 
 const bundle = JSON.parse(readFileSync(bundlePath, "utf8"));
+
+// Pydantic gives every field a "title" ("Verdict", "Score"...). json-schema-to-typescript turns each
+// into a named alias, and a field named like a model then steals the model's name (Verdict -> Verdict1).
+// Keep titles only on the $defs themselves.
+function stripTitles(node, isDef) {
+  if (Array.isArray(node)) return node.forEach((n) => stripTitles(n, false));
+  if (node && typeof node === "object") {
+    if (!isDef && typeof node.title === "string") delete node.title;
+    for (const [k, v] of Object.entries(node)) {
+      if (k === "$defs") for (const d of Object.values(v)) stripTitles(d, true);
+      else stripTitles(v, false);
+    }
+  }
+}
+stripTitles(bundle, true);
 const root = { title: "IdeaValidatorContracts", type: "object", additionalProperties: false, $defs: bundle.$defs };
 
 const ts = await compile(root, "IdeaValidatorContracts", {

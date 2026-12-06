@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "IdeaSource": {
+      "enum": [
+        "own",
+        "generated"
+      ],
+      "title": "IdeaSource",
+      "type": "string"
+    },
+    "VersionSummary": {
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Run Id"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "stability": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stability"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Verdict"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "text",
+        "created_at",
+        "run_id",
+        "status",
+        "verdict",
+        "stability",
+        "score",
+        "confidence"
+      ],
+      "title": "VersionSummary",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "idea_id": {
+      "title": "Idea Id",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/IdeaSource"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "versions": {
+      "items": {
+        "$ref": "#/$defs/VersionSummary"
+      },
+      "title": "Versions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "idea_id",
+    "title",
+    "source",
+    "versions"
+  ],
+  "title": "IdeaDetail",
+  "type": "object"
+}

@@ -25,11 +25,21 @@ export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
   }
 
   return (
-    <form className="card narrow" onSubmit={submit} aria-label={mode === "login" ? "Log in" : "Sign up"}>
+    <form
+      className="card narrow"
+      onSubmit={submit}
+      aria-label={mode === "login" ? "Log in" : "Sign up"}
+    >
       <h2>{mode === "login" ? "Log in" : "Create an account"}</h2>
       <label>
         Email
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+        />
       </label>
       <label>
         Password
@@ -42,11 +52,19 @@ export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
           autoComplete={mode === "login" ? "current-password" : "new-password"}
         />
       </label>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       <button type="submit" disabled={busy}>
         {busy ? "Please wait…" : mode === "login" ? "Log in" : "Sign up"}
       </button>
-      <button type="button" className="link" onClick={() => setMode(mode === "login" ? "register" : "login")}>
+      <button
+        type="button"
+        className="link"
+        onClick={() => setMode(mode === "login" ? "register" : "login")}
+      >
         {mode === "login" ? "No account? Sign up" : "Have an account? Log in"}
       </button>
     </form>

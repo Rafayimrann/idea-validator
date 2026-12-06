@@ -1,4 +1,4 @@
-# M3 orchestrator. One replica in Phase 1: runs execute as in-process tasks and are resumed from Postgres after a restart.
+# M3 orchestrator. One replica: runs execute as in-process tasks and are resumed from Postgres after a restart.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,6 +16,7 @@ spec:
       labels:
         app: orchestrator
         part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
     spec:
       automountServiceAccountToken: false
       securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
@@ -24,6 +25,13 @@ spec:
           image: orchestrator
           ports: [{ containerPort: 8000, name: http }]
           env:
+            - { name: TRACE_URL, value: "http://trace:8000" }
+            - { name: ANALYST_URL, value: "http://analyst:8000" }
+            - { name: CRITIC_URL, value: "http://critic:8000" }
+            - { name: IDEATION_URL, value: "http://ideation:8000" }
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - { name: REDIS_URL, value: "redis://redis:6379/2" }
+            - { name: BUDGETS_CONFIG, value: "/app/config/budgets.yaml" }
             - name: DATABASE_URL
               valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL, optional: false } }
             - { name: KB_URL, value: "http://kb:8000" }
@@ -45,10 +53,13 @@ spec:
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
             - { name: traces, mountPath: /app/traces }
+            - { name: budgets-config, mountPath: /app/config, readOnly: true }
       volumes:
         - { name: tmp, emptyDir: {} }
         - name: traces
           persistentVolumeClaim: { claimName: traces }
+        - name: budgets-config
+          configMap: { name: budgets-config }
 ---
 apiVersion: v1
 kind: Service

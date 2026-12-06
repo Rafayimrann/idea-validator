@@ -1,0 +1,518 @@
+{
+  "$defs": {
+    "Compute": {
+      "enum": [
+        "laptop",
+        "free_gpu",
+        "paid"
+      ],
+      "title": "Compute",
+      "type": "string"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "A chunk of a card, returned by M6 search (Guide \u00a72.2). Every claim cites evidence_id.",
+      "properties": {
+        "card_id": {
+          "pattern": "^card_[a-z0-9]{6,32}$",
+          "title": "Card Id",
+          "type": "string"
+        },
+        "card_name": {
+          "default": "",
+          "title": "Card Name",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "rank_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Score the results were ordered by (RRF or reranker)",
+          "title": "Rank Score"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cosine similarity to the query (0..1), whatever the search mode",
+          "title": "Score"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Gap": {
+      "description": "A niche where people describe a problem more often than products address it.",
+      "properties": {
+        "demand": {
+          "title": "Demand",
+          "type": "integer"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "niche_id": {
+          "title": "Niche Id",
+          "type": "string"
+        },
+        "niche_name": {
+          "title": "Niche Name",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "supply": {
+          "title": "Supply",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "niche_id",
+        "niche_name",
+        "title",
+        "description",
+        "evidence_ids",
+        "demand",
+        "supply",
+        "score"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "Goal": {
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "IdeaProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "complaints": {
+          "description": "Added by the Gap Analyst",
+          "items": {
+            "type": "string"
+          },
+          "title": "Complaints",
+          "type": "array"
+        },
+        "gap_evidence_ids": {
+          "description": "Every idea cites its gap evidence",
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Gap Evidence Ids",
+          "type": "array"
+        },
+        "missing_features": {
+          "description": "Added by the Gap Analyst",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Features",
+          "type": "array"
+        },
+        "niche_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Niche Id"
+        },
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "round": {
+          "default": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 3000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "title",
+        "text",
+        "gap_evidence_ids"
+      ],
+      "title": "IdeaProposal",
+      "type": "object"
+    },
+    "Niche": {
+      "properties": {
+        "demand": {
+          "description": "Problem and question posts (demand signals)",
+          "title": "Demand",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "example_cards": {
+          "description": "Card ids",
+          "items": {
+            "type": "string"
+          },
+          "title": "Example Cards",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "label_source": {
+          "default": "keywords",
+          "enum": [
+            "llm",
+            "keywords"
+          ],
+          "title": "Label Source",
+          "type": "string"
+        },
+        "months": {
+          "items": {
+            "$ref": "#/$defs/NicheMonth"
+          },
+          "title": "Months",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "size": {
+          "description": "Cards in the niche",
+          "title": "Size",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "rising",
+            "flat",
+            "saturated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "supply": {
+          "description": "Launched products / repositories (competition)",
+          "title": "Supply",
+          "type": "integer"
+        },
+        "trend_slope": {
+          "description": "Relative monthly growth of the niche's share of launches",
+          "title": "Trend Slope",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "size",
+        "supply",
+        "demand",
+        "trend_slope",
+        "status"
+      ],
+      "title": "Niche",
+      "type": "object"
+    },
+    "NicheMatch": {
+      "properties": {
+        "niche": {
+          "$ref": "#/$defs/Niche"
+        },
+        "similarity": {
+          "title": "Similarity",
+          "type": "number"
+        }
+      },
+      "required": [
+        "niche",
+        "similarity"
+      ],
+      "title": "NicheMatch",
+      "type": "object"
+    },
+    "NicheMonth": {
+      "properties": {
+        "launches": {
+          "description": "Products launched in this niche that month (supply)",
+          "title": "Launches",
+          "type": "integer"
+        },
+        "mentions": {
+          "description": "Problem posts / questions in this niche that month (demand)",
+          "title": "Mentions",
+          "type": "integer"
+        },
+        "month": {
+          "format": "date",
+          "title": "Month",
+          "type": "string"
+        },
+        "share": {
+          "description": "Niche launches / all launches that month",
+          "title": "Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "launches",
+        "mentions",
+        "share"
+      ],
+      "title": "NicheMonth",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "description": "Stored profile (Guide \u00a72.1). `version` increases on every update and is part of cache keys.",
+      "properties": {
+        "compute": {
+          "$ref": "#/$defs/Compute",
+          "default": "laptop"
+        },
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "hours_per_week": {
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Hours Per Week",
+          "type": "number"
+        },
+        "interests": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Interests",
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Skills",
+          "type": "array"
+        },
+        "team_size": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Team Size",
+          "type": "integer"
+        },
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "version": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "weeks_available": {
+          "maximum": 52,
+          "minimum": 1,
+          "title": "Weeks Available",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hours_per_week",
+        "weeks_available",
+        "team_size",
+        "goal",
+        "user_id"
+      ],
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "gaps": {
+      "items": {
+        "$ref": "#/$defs/Gap"
+      },
+      "title": "Gaps",
+      "type": "array"
+    },
+    "n": {
+      "default": 4,
+      "maximum": 8,
+      "minimum": 1,
+      "title": "N",
+      "type": "integer"
+    },
+    "niches": {
+      "items": {
+        "$ref": "#/$defs/NicheMatch"
+      },
+      "title": "Niches",
+      "type": "array"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "rejected": {
+      "description": "Ideas the Skeptic defeated last round",
+      "items": {
+        "$ref": "#/$defs/IdeaProposal"
+      },
+      "title": "Rejected",
+      "type": "array"
+    },
+    "rejected_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rejected Reasons",
+      "type": "array"
+    },
+    "round": {
+      "default": 1,
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Round",
+      "type": "integer"
+    },
+    "run_id": {
+      "default": "",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "wish": {
+      "default": "",
+      "description": "Niche the student asked for, if any",
+      "maxLength": 500,
+      "title": "Wish",
+      "type": "string"
+    }
+  },
+  "required": [
+    "profile"
+  ],
+  "title": "IdeateRequest",
+  "type": "object"
+}

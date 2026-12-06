@@ -36,6 +36,19 @@
           "title": "Quote",
           "type": "string"
         },
+        "rank_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Score the results were ordered by (RRF or reranker)",
+          "title": "Rank Score"
+        },
         "retrieved_at": {
           "format": "date-time",
           "title": "Retrieved At",
@@ -51,7 +64,7 @@
             }
           ],
           "default": null,
-          "description": "Retrieval similarity, higher is closer",
+          "description": "Cosine similarity to the query (0..1), whatever the search mode",
           "title": "Score"
         },
         "source": {
@@ -89,6 +102,23 @@
       },
       "title": "Items",
       "type": "array"
+    },
+    "mode": {
+      "default": "vector",
+      "title": "Mode",
+      "type": "string"
+    },
+    "reranker": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reranker"
     }
   },
   "required": [

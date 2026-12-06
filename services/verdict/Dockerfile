@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# M11 Verdict Engine. Rules come from the verdict-config ConfigMap (mounted over /app/config).
+# M11 Verdict Engine. Rules come from config/verdict.yaml (a ConfigMap in Kubernetes).
 # Build from the repository root:  docker build -f services/verdict/Dockerfile -t verdict:$(git rev-parse --short HEAD) .
 FROM python:3.12.16-slim AS build
 WORKDIR /src
@@ -11,7 +11,11 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     pip install --no-cache-dir --prefix=/install libs/contracts libs/common services/verdict
 
 FROM python:3.12.16-slim
-RUN useradd --create-home --uid 10001 app && mkdir -p /app/traces && chown app /app/traces
+# Security fixes from Debian on top of the pinned base (Trivy fails the build on fixable HIGH/CRITICAL).
+ARG OS_UPGRADE=1
+RUN if [ "$OS_UPGRADE" = 1 ]; then apt-get update && apt-get upgrade -y --no-install-recommends \
+      && rm -rf /var/lib/apt/lists/*; fi \
+    && useradd --create-home --uid 10001 app && mkdir -p /app/traces && chown app /app/traces
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY config/verdict.yaml /app/config/verdict.yaml

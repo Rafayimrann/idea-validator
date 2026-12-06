@@ -314,8 +314,21 @@
       "title": "Cost Usd",
       "type": "number"
     },
+    "fallback_scorers": {
+      "description": "Scorers that should have used a model but fell back to the heuristic (timeout, model error, rate limit). M3 does not cache such results, so the next run tries the model again.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Fallback Scorers",
+      "type": "array"
+    },
     "gate_inputs": {
       "$ref": "#/$defs/GateInputs"
+    },
+    "prompts_version": {
+      "default": "",
+      "title": "Prompts Version",
+      "type": "string"
     },
     "rubrics_version": {
       "default": "",

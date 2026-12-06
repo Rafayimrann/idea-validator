@@ -40,9 +40,10 @@ def main() -> int:
     p.add_argument("--limit", type=int, default=200)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--tools-url", default=os.environ.get("TOOLS_URL", "http://localhost:8005"))
+    p.add_argument("--allow-empty", action="store_true", help="exit 0 even with no cards (optional sources)")
     a = p.parse_args()
     n = asyncio.run(run(a.source, a.limit, a.out, a.tools_url))
-    return 0 if n > 0 else 1
+    return 0 if n > 0 or a.allow_empty else 1
 
 
 if __name__ == "__main__":

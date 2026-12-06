@@ -1,0 +1,12 @@
+dimension: demand_pain
+version: 1
+scale: 0-5   # higher is better for the student
+anchors:
+  5: "Five or more independent sources on 2+ platforms show the same strong, recurring problem."
+  4: "Four sources on 2+ platforms show the problem; people describe real cost or frustration."
+  3: "Two or three sources show the problem, with no clear growth or urgency."
+  2: "One or two weak mentions, or the problem is only implied by similar products."
+  1: "A single weak or old mention."
+  0: "No evidence of the problem."
+features: [n_sources, n_platforms]
+output_schema: score, confidence, evidence_ids, reason

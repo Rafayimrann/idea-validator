@@ -17,6 +17,7 @@ spec:
       labels:
         app: verdict
         part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
     spec:
       automountServiceAccountToken: false
       securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
@@ -25,6 +26,7 @@ spec:
           image: verdict
           ports: [{ containerPort: 8000, name: http }]
           env:
+            - { name: TRACE_URL, value: "http://trace:8000" }
             - { name: VERDICT_CONFIG, value: "/app/config/verdict.yaml" }
           readinessProbe:
             httpGet: { path: /ready, port: http }

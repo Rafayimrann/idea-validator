@@ -1,0 +1,35 @@
+# feasibility rubric v2: v1 anchors plus one worked example per score level (Guide §10).
+dimension: feasibility
+version: 2
+scale: 0-5
+anchors:
+  5: Fits the student's hours, skills and compute with a large margin (2x or more).
+  4: Fits with a comfortable margin (about 1.5x).
+  3: Fits, but with little margin or one missing skill.
+  2: 'Tight: needs most of the available hours or several new skills.'
+  1: Probably does not fit the available hours or compute.
+  0: Clearly impossible for this student.
+features:
+- estimated_hours
+- available_hours
+- missing_skills
+output_schema: score, confidence, evidence_ids, reason
+examples:
+- input: Needs about 80 h; the team has 240 h and already knows the whole stack.
+  expected:
+    score: 5
+- input: Needs about 150 h of 240 h, using the student's existing skills.
+  expected:
+    score: 4
+- input: Needs about 200 h of 240 h, or one new skill to learn.
+  expected:
+    score: 3
+- input: Needs nearly all available hours and two new skills (e.g. mobile and ML).
+  expected:
+    score: 2
+- input: Needs more hours than available, or GPU training on a laptop.
+  expected:
+    score: 1
+- input: 'Clearly impossible: hardware plus ML plus a two-sided marketplace for a solo student in 4 weeks.'
+  expected:
+    score: 0

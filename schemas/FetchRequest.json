@@ -1,10 +1,47 @@
 {
   "additionalProperties": false,
   "properties": {
+    "budget_pages": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Max pages this run may fetch",
+      "title": "Budget Pages"
+    },
     "caller": {
       "default": "unknown",
       "description": "Which module asked, for traces and budgets",
       "title": "Caller",
+      "type": "string"
+    },
+    "json_body": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "POST body (e.g. a GraphQL query)",
+      "title": "Json Body"
+    },
+    "method": {
+      "default": "GET",
+      "enum": [
+        "GET",
+        "POST"
+      ],
+      "title": "Method",
       "type": "string"
     },
     "params": {
@@ -13,6 +50,19 @@
       },
       "title": "Params",
       "type": "object"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Counts this fetch against the run's page budget",
+      "title": "Run Id"
     },
     "url": {
       "pattern": "^https://",

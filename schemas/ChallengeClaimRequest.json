@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "description": "U8: press \"Challenge\" on one dimension's claim of a version's verdict.",
+  "properties": {
+    "dimension": {
+      "title": "Dimension",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "dimension"
+  ],
+  "title": "ChallengeClaimRequest",
+  "type": "object"
+}

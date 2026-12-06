@@ -1,0 +1,34 @@
+# learning rubric v2: v1 anchors plus one worked example per score level (Guide §10).
+dimension: learning
+version: 2
+scale: 0-5
+anchors:
+  5: Teaches several skills the student wants and makes a strong, demonstrable CV project.
+  4: Teaches skills the student wants; shows well on a CV.
+  3: Some new skills, or a decent CV project in the student's interests.
+  2: Little new learning, or unrelated to the student's interests.
+  1: Repeats what the student already does.
+  0: No learning or portfolio value.
+features:
+- interest_overlap
+- new_skills
+output_schema: score, confidence, evidence_ids, reason
+examples:
+- input: Teaches three skills the student listed as interests (e.g. RAG, Kubernetes, React) and gives a strong demo.
+  expected:
+    score: 5
+- input: Teaches two wanted skills and shows well on a CV.
+  expected:
+    score: 4
+- input: One new skill, or a solid CV project within the student's interests.
+  expected:
+    score: 3
+- input: Mostly repeats what the student knows; weak link to their interests.
+  expected:
+    score: 2
+- input: Repeats a tutorial the student has already done.
+  expected:
+    score: 1
+- input: No learning and nothing to show.
+  expected:
+    score: 0

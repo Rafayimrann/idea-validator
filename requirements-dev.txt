@@ -11,6 +11,13 @@
 -e services/validators
 -e services/scouts
 -e jobs/ingestion
+-e services/analyst
+-e services/critic
+-e services/ideation
+-e services/trace
+-e services/scorer
+-e jobs/finetune
+-e services/agenticops
 pytest==9.2.0
 pytest-asyncio==1.5.0
 ruff==0.17.6

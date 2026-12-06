@@ -13,6 +13,7 @@ Decision order (Description Figure 4; order between gates recorded in docs/decis
 Then a sensitivity check (STABLE / BORDERLINE) and "what would make this GO".
 """
 
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from itertools import combinations
 
@@ -26,6 +27,7 @@ from contracts import (
     GateResult,
     Gates,
     GateStatus,
+    Objection,
     Sensitivity,
     Stability,
     Verdict,
@@ -422,13 +424,51 @@ def to_inputs(req: VerdictRequest, cfg: EngineConfig) -> tuple[Inputs, str]:
     return Inputs(scores=points, gate_inputs=req.gate_inputs, weights=weights), wv
 
 
+def apply_penalties(
+    scores: list[DimensionScore], objections: list[Objection], cfg: EngineConfig
+) -> tuple[list[DimensionScore], dict[Dimension, float]]:
+    """Challenge penalties (Description §5.3): each objection the critic accepted lowers the matching
+    score by 0.5, at most 1.0 per dimension, and its confidence by 0.1. Applied here, in code, so a
+    model never adjusts a score directly."""
+    counts = Counter(o.dimension for o in objections)
+    out: list[DimensionScore] = []
+    penalties: dict[Dimension, float] = {}
+    for s in scores:
+        n = counts.get(s.dimension, 0)
+        if n:
+            p = min(cfg.max_penalty, cfg.penalty_per_objection * n)
+            penalties[s.dimension] = p
+            s = s.model_copy(
+                update={
+                    "score": max(0.0, _r2(s.score - p)),
+                    "confidence": max(0.0, round(s.confidence - cfg.confidence_penalty * n, 3)),
+                }
+            )
+        out.append(s)
+    return out, penalties
+
+
+def _penalised(req: VerdictRequest, cfg: EngineConfig) -> tuple[VerdictRequest, dict[Dimension, float]]:
+    scores, penalties = apply_penalties(req.scores, req.accepted_objections, cfg)
+    return req.model_copy(update={"scores": scores}), penalties
+
+
 def decide(req: VerdictRequest, cfg: EngineConfig) -> Verdict:
+    req, penalties = _penalised(req, cfg)
     inp, weights_version = to_inputs(req, cfg)
-    return _build(req, req.scores, inp, weights_version, cfg)
+    return _with_penalties(_build(req, req.scores, inp, weights_version, cfg), penalties)
+
+
+def _with_penalties(v: Verdict, penalties: dict[Dimension, float]) -> Verdict:
+    if not penalties:
+        return v
+    note = "Challenge: " + ", ".join(f"{d.value} -{p:g}" for d, p in penalties.items()) + " (objections accepted)."
+    return v.model_copy(update={"penalties": penalties, "reasons": [*v.reasons, note]})
 
 
 def decide_whatif(req: VerdictRequest, changes: list[WhatIfChange], cfg: EngineConfig) -> Verdict:
     """Recompute the verdict with hypothetical changes (scores keep their evidence and confidence)."""
+    req, penalties = _penalised(req, cfg)
     inp, weights_version = to_inputs(req, cfg)
     changed = apply_changes(inp, changes)
     new_scores: list[DimensionScore] = []
@@ -437,7 +477,7 @@ def decide_whatif(req: VerdictRequest, changes: list[WhatIfChange], cfg: EngineC
         new_scores.append(s if p.score == s.score else s.model_copy(update={"score": p.score}))
     gi = changed.gate_inputs
     new_req = req.model_copy(update={"scores": new_scores, "gate_inputs": gi})
-    return _build(new_req, new_scores, changed, weights_version, cfg)
+    return _with_penalties(_build(new_req, new_scores, changed, weights_version, cfg), penalties)
 
 
 def _build(
@@ -467,5 +507,10 @@ def _build(
         reasons=reasons,
         what_would_make_go=whatif,
         sensitivity=sens,
-        versions=Versions(engine=cfg.engine_version, rubrics=req.rubrics_version, profile_weights=weights_version),
+        versions=Versions(
+            engine=cfg.engine_version,
+            rubrics=req.rubrics_version,
+            profile_weights=weights_version,
+            prompts=req.prompts_version,
+        ),
     )

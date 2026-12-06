@@ -11,6 +11,7 @@ from contracts import (
     GateInputs,
     GateStatus,
     Goal,
+    Objection,
     Stability,
     VerdictLabel,
     VerdictRequest,
@@ -461,3 +462,52 @@ def test_bad_config_is_rejected() -> None:
     raw["thresholds"]["T_no"] = 90
     with pytest.raises(ValueError):
         EngineConfig.from_dict(raw)
+
+
+# ------------------------------------------------------------------ challenge penalties (§5.3)
+
+
+def objection(dim: Dimension, n: int = 1) -> list[Objection]:
+    return [
+        Objection(objection_id=f"o{i}", dimension=dim, text="a competitor already does this", evidence_ids=[EV])
+        for i in range(n)
+    ]
+
+
+def test_one_accepted_objection_lowers_score_by_half_and_confidence_by_a_tenth() -> None:
+    r = req(conf=0.8)
+    r.accepted_objections = objection(D.COMPETITION)
+    v = decide(r, CFG)
+    comp = next(s for s in v.scores if s.dimension == D.COMPETITION)
+    assert comp.score == 1.5 and comp.confidence == pytest.approx(0.7)
+    assert v.penalties == {D.COMPETITION: 0.5}
+    assert v.score == 69.0  # 70.5 - 15 * 0.5 / 5
+    assert v.verdict == VerdictLabel.PIVOT
+    assert any("Challenge" in x for x in v.reasons)
+
+
+def test_penalty_is_capped_at_one_point_per_dimension() -> None:
+    r = req(conf=0.8)
+    r.accepted_objections = objection(D.RISK, 3)
+    v = decide(r, CFG)
+    assert v.penalties[D.RISK] == 1.0
+    risk = next(s for s in v.scores if s.dimension == D.RISK)
+    assert risk.score == 2.5 and risk.confidence == pytest.approx(0.5)
+
+
+def test_penalty_never_goes_below_zero() -> None:
+    r = req(scores=EXAMPLE | {D.RISK: 0.3}, conf=0.05)
+    r.accepted_objections = objection(D.RISK, 2)
+    risk = next(s for s in decide(r, CFG).scores if s.dimension == D.RISK)
+    assert risk.score == 0.0 and risk.confidence == 0.0
+
+
+def test_no_objections_no_penalties() -> None:
+    assert decide(req(), CFG).penalties == {}
+
+
+def test_objection_on_a_missing_dimension_is_ignored() -> None:
+    r = req(scores={d: v for d, v in EXAMPLE.items() if d != D.RISK})
+    r.accepted_objections = objection(D.RISK)
+    v = decide(r, CFG)
+    assert v.penalties == {} and v.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE

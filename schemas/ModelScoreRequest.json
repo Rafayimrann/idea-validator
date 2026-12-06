@@ -1,0 +1,56 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    }
+  },
+  "description": "M9 -> M10 POST /score: one dimension, in the prompt format the fine-tuned model was trained on.",
+  "properties": {
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
+    },
+    "evidence_ids": {
+      "description": "Ids the reply may cite",
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "rubric_ref": {
+      "title": "Rubric Ref",
+      "type": "string"
+    },
+    "run_id": {
+      "default": "",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "system": {
+      "title": "System",
+      "type": "string"
+    },
+    "user": {
+      "title": "User",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dimension",
+    "rubric_ref",
+    "system",
+    "user",
+    "evidence_ids"
+  ],
+  "title": "ModelScoreRequest",
+  "type": "object"
+}

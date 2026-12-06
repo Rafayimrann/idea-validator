@@ -7,7 +7,7 @@ name = "idea-orchestrator"
 version = "0.1.0"
 description = "M3 Orchestrator: Validate workflow state machine"
 requires-python = ">=3.12"
-dependencies = ["idea-contracts", "idea-svc-common", "idea-db"]
+dependencies = ["idea-contracts", "idea-svc-common", "idea-db", "idea-scouts", "pyyaml==6.0.4", "redis==8.2.0"]
 
 [tool.setuptools.packages.find]
 include = ["orchestrator_svc*"]

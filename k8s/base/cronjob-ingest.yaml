@@ -1,18 +1,19 @@
 # M4 scouts + M6i ingestion every 6 hours. Scouts run as init containers (one per source) and write
 # JSONL to a shared emptyDir; the ingestion container then indexes it through M6. Scouts reach the
-# internet only through M5 (the NetworkPolicy blocks everything else).
+# internet only through M5 (the NetworkPolicy blocks everything else). Product Hunt is optional: it
+# needs PRODUCTHUNT_TOKEN, so that scout may return nothing without failing the job (--allow-empty).
 apiVersion: batch/v1
 kind: CronJob
 metadata: { name: ingest }
 spec:
-  schedule: "0 */6 * * *"
+  schedule: "17 */6 * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       backoffLimit: 2
-      activeDeadlineSeconds: 1800
+      activeDeadlineSeconds: 2700
       template:
         metadata: { labels: { app: ingest, part-of: idea-validator } }
         spec:
@@ -23,12 +24,35 @@ spec:
             - name: scout-hackernews
               image: scouts
               args: ["--source", "hackernews", "--limit", "200", "--out", "/data/raw/hackernews.jsonl", "--tools-url", "http://tools:8000"]
+              env: [{ name: TRACE_URL, value: "http://trace:8000" }]
+              volumeMounts: [{ name: raw, mountPath: /data/raw }]
+              resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+            - name: scout-hackernews-ask
+              image: scouts
+              args: ["--source", "hackernews_ask", "--limit", "100", "--out", "/data/raw/hackernews_ask.jsonl", "--tools-url", "http://tools:8000"]
+              env: [{ name: TRACE_URL, value: "http://trace:8000" }]
               volumeMounts: [{ name: raw, mountPath: /data/raw }]
               resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
               securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
             - name: scout-github
               image: scouts
               args: ["--source", "github", "--limit", "150", "--out", "/data/raw/github.jsonl", "--tools-url", "http://tools:8000"]
+              env: [{ name: TRACE_URL, value: "http://trace:8000" }]
+              volumeMounts: [{ name: raw, mountPath: /data/raw }]
+              resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+            - name: scout-devto
+              image: scouts
+              args: ["--source", "devto", "--limit", "100", "--out", "/data/raw/devto.jsonl", "--tools-url", "http://tools:8000"]
+              env: [{ name: TRACE_URL, value: "http://trace:8000" }]
+              volumeMounts: [{ name: raw, mountPath: /data/raw }]
+              resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+            - name: scout-producthunt
+              image: scouts
+              args: ["--source", "producthunt", "--limit", "100", "--out", "/data/raw/producthunt.jsonl", "--tools-url", "http://tools:8000", "--allow-empty"]
+              env: [{ name: TRACE_URL, value: "http://trace:8000" }]
               volumeMounts: [{ name: raw, mountPath: /data/raw }]
               resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 300m, memory: 256Mi } }
               securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }

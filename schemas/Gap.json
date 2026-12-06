@@ -1,0 +1,59 @@
+{
+  "description": "A niche where people describe a problem more often than products address it.",
+  "properties": {
+    "demand": {
+      "title": "Demand",
+      "type": "integer"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "niche_id": {
+      "title": "Niche Id",
+      "type": "string"
+    },
+    "niche_name": {
+      "title": "Niche Name",
+      "type": "string"
+    },
+    "score": {
+      "title": "Score",
+      "type": "number"
+    },
+    "supply": {
+      "title": "Supply",
+      "type": "integer"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "niche_id",
+    "niche_name",
+    "title",
+    "description",
+    "evidence_ids",
+    "demand",
+    "supply",
+    "score"
+  ],
+  "title": "Gap",
+  "type": "object"
+}

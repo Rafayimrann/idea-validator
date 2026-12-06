@@ -1,0 +1,19 @@
+# Run budgets (M13 / M3), mounted as the `budgets-config` ConfigMap. The tool layer (M5) enforces the
+# token budget on every model call too, so a run can never spend more than this.
+validate:
+  tokens: 40000          # model tokens per Validate run (4 scorers + skeptic + critic, with margin)
+  max_steps: 30
+  deep_search_pages: 4   # live pages a deep search may fetch
+discover:
+  tokens: 160000         # ideator + gap analyst + skeptic + critic for 3 rounds, then validations
+  max_steps: 200
+  max_rounds: 3          # debate rounds (Description §3.1)
+  ideas_per_round: 4
+  target_survivors: 3    # stop the debate once this many ideas survive
+  defeat_threshold: 2    # an idea with this many accepted objections is defeated and dropped
+  tokens_per_validation: 9000   # estimate used for the approval question
+approval:
+  ask_above_fraction: 0.8  # ask before a step would take the run past 80 % of its budget
+cache:
+  verdict_ttl_s: 604800  # 7 days; the key includes profile, rubric, prompt, engine and model versions
+  step_ttl_s: 86400

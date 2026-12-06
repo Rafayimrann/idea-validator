@@ -1,0 +1,388 @@
+{
+ "summary": {
+  "n": 63,
+  "valid_json": 63,
+  "mae_vs_teacher": 0.905,
+  "within_0_5": 0.444
+ },
+ "rows": [
+  {
+   "id": "ft0002:demand_pain",
+   "gold": 0.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain related to building a text-to-image model.\"}"
+  },
+  {
+   "id": "ft0002:competition",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_3a54db8694cf#c5\"], \"reason\": \"Several open\u2011weights libraries exist, indicating several active competitors.\"}"
+  },
+  {
+   "id": "ft0002:differentiation",
+   "gold": 1.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_3a54db8694cf#c5\"], \"reason\": \"The idea overlaps with other financial\u2011oriented text\u2011to\u2011image projects; minor differences exist but are limited to UI/branding.\"}"
+  },
+  {
+   "id": "ft0002:feasibility",
+   "gold": 1.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_c36dcbb5780e#c0\"], \"reason\": \"Estimated 60\u202fh needed vs 210\u202fh available; the student\u2019s Python/react/sql skills match the required tech stack, providing a comfortable margin.\"}"
+  },
+  {
+   "id": "ft0002:risk",
+   "gold": 3.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_682bf3efb06b#c0\"], \"reason\": \"The project handles no personal data or payment flows; only AWS costs, presenting minimal legal or privacy risks.\"}"
+  },
+  {
+   "id": "ft0002:learning",
+   "gold": 2.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_3a54db8694cf#c5\"], \"reason\": \"Building a text-to-image model will teach the student new ML techniques (text embedding, image generation) beyond their current skill set, aligning with their interest in education/finance.\"}"
+  },
+  {
+   "id": "ft0009:demand_pain",
+   "gold": 4.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain related to extracting Apple Health data.\"}"
+  },
+  {
+   "id": "ft0009:competition",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_f721e40e4d27#c0\", \"card_64b92ba3c588#c0\"], \"reason\": \"Several existing projects (apple\u2011health\u2011mcp\u2011server, open\u2011wearables) target similar data extraction; however, no single dominant player.\"}"
+  },
+  {
+   "id": "ft0009:differentiation",
+   "gold": 2.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_f721e40e4d27#c0\", \"card_64b92ba3c588#c0\"], \"reason\": \"The idea overlaps with existing projects; differences are minor (e.g., UI/branding) and could be copied.\"}"
+  },
+  {
+   "id": "ft0009:feasibility",
+   "gold": 4.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_f721e40e4d27#c0\"], \"reason\": \"Estimated 60\u202fh needed vs 100\u202fh available; the student\u2019s skills match the required tools (Python/React/SQL), providing a tight but feasible alignment.\"}"
+  },
+  {
+   "id": "ft0009:risk",
+   "gold": 3.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_f721e40e4d27#c0\"], \"reason\": \"The project handles no sensitive user data and relies solely on publicly available Apple Health XML/ZIP data; no legal or privacy risks.\"}"
+  },
+  {
+   "id": "ft0009:learning",
+   "gold": 3.0,
+   "got": 4.0,
+   "reply": "{\"score\": 4.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_f721e40e4d27#c0\"], \"reason\": \"Building the MCP server will teach the student advanced Python web development, SQL database integration, and API design, aligning with their interest in education/finance.\"}"
+  },
+  {
+   "id": "ft0012:demand_pain",
+   "gold": 0.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain related to the ECC agent.\"}"
+  },
+  {
+   "id": "ft0012:competition",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"The evidence shows several agent\u2011skill marketplaces (tons-of-skills-marketplace, claude-skills), indicating several active competitors.\"}"
+  },
+  {
+   "id": "ft0012:differentiation",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.6, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"The idea overlaps with other skill\u2011marketplaces; differences are minor (e.g., different agent focus) and easy to replicate.\"}"
+  },
+  {
+   "id": "ft0012:feasibility",
+   "gold": 1.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"Estimated 90\u202fh needed vs 36\u202fh available; the student\u2019s Python/HTML/CSS skills match the required LLM integration, providing a comfortable margin.\"}"
+  },
+  {
+   "id": "ft0012:learning",
+   "gold": 3.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"Building the agent will teach LLM integration, agent\u2011skill management, and cross\u2011platform skill configuration, aligning with the student\u2019s interest in education.\"}"
+  },
+  {
+   "id": "ft0017:demand_pain",
+   "gold": 0.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain for a real\u2011time OSINT dashboard.\"}"
+  },
+  {
+   "id": "ft0017:competition",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_3c6cef343058#c0\"], \"reason\": \"Evidence shows several OSINT projects, indicating a few competitors but no dominant player.\"}"
+  },
+  {
+   "id": "ft0017:differentiation",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.6, \"evidence_ids\": [\"card_3c6cef343058#c0\"], \"reason\": \"The idea overlaps with other OSINT dashboards; minor differences are cosmetic or limited to UI.\"}"
+  },
+  {
+   "id": "ft0017:feasibility",
+   "gold": 2.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_3c6cef343058#c0\"], \"reason\": \"Estimated 168\u202fh needed vs 120\u202fh available; the student has required skills (Python, FastAPI, Docker) and the project fits within their timeline.\"}"
+  },
+  {
+   "id": "ft0017:risk",
+   "gold": 5.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_3c6cef343058#c0\"], \"reason\": \"The project handles no personal data or payment flows; only web APIs, presenting minimal legal or privacy risks.\"}"
+  },
+  {
+   "id": "ft0017:learning",
+   "gold": 3.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_3c6cef343058#c0\"], \"reason\": \"Build teaches web development, OSINT, and real\u2011time processing, aligning with the student's interest in developer tools.\"}"
+  },
+  {
+   "id": "ft0026:demand_pain",
+   "gold": 0.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain related to prompting\u2011to\u2011excalidraw demos.\"}"
+  },
+  {
+   "id": "ft0026:competition",
+   "gold": 3.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_374e18f67c42#c1\", \"card_3ee3cc6dee00#c0\"], \"reason\": \"Several open\u2011source projects exist (e.g., prompt\u2011optimizer, Cactus Hybrid) targeting similar tasks, indicating several active competitors.\"}"
+  },
+  {
+   "id": "ft0026:differentiation",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.6, \"evidence_ids\": [\"card_374e18f67c42#c1\", \"card_3ee3cc6dee00#c0\"], \"reason\": \"The idea overlaps with existing tools; minor differences exist but can be copied.\"}"
+  },
+  {
+   "id": "ft0026:feasibility",
+   "gold": 5.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_374e18f67c42#c1\", \"card_3ee3cc6dee00#c0\"], \"reason\": \"Estimated 100\u202fh needed vs 300\u202fh available; the student has required skills (Python, React, SQL) and the web app fits within the compute limit.\"}"
+  },
+  {
+   "id": "ft0026:risk",
+   "gold": 5.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_374e18f67c42#c1\", \"card_3ee3cc6dee00#c0\"], \"reason\": \"The project handles no personal data or payment flows; only web\u2011API calls, which can be mitigated with proper error handling.\"}"
+  },
+  {
+   "id": "ft0026:learning",
+   "gold": 4.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_374e18f67c42#c1\", \"card_3ee3cc6dee00#c0\"], \"reason\": \"Building a web app teaches frontend development (React, SQL integration) and machine learning (prompt optimization), aligning with the student\u2019s interest in education/finance.\"}"
+  },
+  {
+   "id": "ft0029:demand_pain",
+   "gold": 2.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain related to managing ADHD\u2011friendly outputs.\"}"
+  },
+  {
+   "id": "ft0029:competition",
+   "gold": 3.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_3ccc1b1b4633#c0\", \"card_909786c7698d#c0\"], \"reason\": \"Several open\u2011source agent libraries exist (e.g., agentic\u2011awesome\u2011skills, claude\u2011skills), indicating several active competitors.\"}"
+  },
+  {
+   "id": "ft0029:differentiation",
+   "gold": 3.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_3ccc1b1b4633#c0\"], \"reason\": \"The idea targets a niche problem (ADHD\u2011friendly output), which some existing agent libraries address, so the difference appears modest.\"}"
+  },
+  {
+   "id": "ft0029:feasibility",
+   "gold": 4.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_3ccc1b1b4633#c0\"], \"reason\": \"Estimated 90\u202fh needed vs 144\u202fh available; the student\u2019s skills match the required tech stack (Python, FastAPI, Docker), providing ample margin.\"}"
+  },
+  {
+   "id": "ft0029:learning",
+   "gold": 4.0,
+   "got": 4.0,
+   "reply": "{\"score\": 4.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_3ccc1b1b4633#c0\"], \"reason\": \"Build teaches LLM integration, fastAPI/Docker deployment, and developer\u2011tooling skills beyond current stack, adding substantial portfolio value.\"}"
+  },
+  {
+   "id": "ft0030:demand_pain",
+   "gold": 1.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain point for a market\u2011agnostic agent\u2011skill marketplace.\"}"
+  },
+  {
+   "id": "ft0030:competition",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"Several existing Skill\u2011Store projects exist (agentic\u2011awesome\u2011skills, awesome\u2011agent\u2011skills, etc.) indicating several active competitors.\"}"
+  },
+  {
+   "id": "ft0030:differentiation",
+   "gold": 1.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.6, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"The idea overlaps with existing Skill\u2011Store projects; minor differences are cosmetic or limited to UI/branding.\"}"
+  },
+  {
+   "id": "ft0030:feasibility",
+   "gold": 2.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"Estimated 294\u202fh needed vs 240\u202fh available; missing Python and web skills, giving a tight but manageable fit.\"}"
+  },
+  {
+   "id": "ft0030:risk",
+   "gold": 3.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"Handles user\u2011provided information (email), minimal privacy risks; no legal blockers.\"}"
+  },
+  {
+   "id": "ft0030:learning",
+   "gold": 2.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_909786c7698d#c0\"], \"reason\": \"Building the marketplace will teach Kotlin, Android development, Firebase integration, and LLMS such as Claude, providing new skills beyond the student\u2019s current stack.\"}"
+  },
+  {
+   "id": "ft0031:demand_pain",
+   "gold": 0.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain point for a screenshot tool.\"}"
+  },
+  {
+   "id": "ft0031:competition",
+   "gold": 5.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"The evidence does not contain any existing projects targeting the same functionality, indicating a lack of direct competitors.\"}"
+  },
+  {
+   "id": "ft0031:differentiation",
+   "gold": 1.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_9f6ec47ae846#c0\"], \"reason\": \"The idea overlaps with other tiling window managers; small differences exist but are minor (e.g., different UI style), making it mostly a copy.\"}"
+  },
+  {
+   "id": "ft0031:feasibility",
+   "gold": 4.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_9f6ec47ae846#c0\"], \"reason\": \"Estimated 60\u202fh needed vs 108\u202fh available; the student\u2019s Python/CSS/HTML skills match the required tech stack, providing ample margin.\"}"
+  },
+  {
+   "id": "ft0031:risk",
+   "gold": 4.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_9f6ec47ae846#c0\"], \"reason\": \"The project handles only user-generated images and does not involve personal data; the privacy\u2011first approach mitigates any risks.\"}"
+  },
+  {
+   "id": "ft0031:learning",
+   "gold": 3.0,
+   "got": 4.0,
+   "reply": "{\"score\": 4.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_9f6ec47ae846#c0\"], \"reason\": \"Building a screenshot tool teaches new skills (annotation, UI development) beyond the student\u2019s current Python/HTML/CSS stack, aligning with their education interest.\"}"
+  },
+  {
+   "id": "ft0033:demand_pain",
+   "gold": 0.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain related to a local\u2011first banking app.\"}"
+  },
+  {
+   "id": "ft0033:competition",
+   "gold": 3.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_6fe998b450ba#c3\"], \"reason\": \"Several open\u2011source projects exist for local\u2011first mobile apps targeting healthcare APIs, indicating several competitors.\"}"
+  },
+  {
+   "id": "ft0033:differentiation",
+   "gold": 4.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.6, \"evidence_ids\": [\"card_6fe998b450ba#c3\"], \"reason\": \"The idea overlaps with other local\u2011first apps targeting healthcare tracking; minor differences exist but are limited to UI/brand.\"}"
+  },
+  {
+   "id": "ft0033:feasibility",
+   "gold": 4.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_6fe998b450ba#c3\"], \"reason\": \"Estimated 144\u202fh needed vs 252\u202fh available and the student\u2019s skills match the required Rust, SwiftUI, SQLCipher components; the margin is substantial.\"}"
+  },
+  {
+   "id": "ft0033:risk",
+   "gold": 3.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_6fe998b450ba#c3\"], \"reason\": \"The app handles user data locally and does not depend on external APIs, presenting minimal legal or privacy risks.\"}"
+  },
+  {
+   "id": "ft0033:learning",
+   "gold": 3.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_6fe998b450ba#c3\"], \"reason\": \"Building a mobile banking app adds local\u2011first and privacy\u2011focused experience beyond existing developer tool knowledge, aligning with the student's interest in machine learning and developer tools.\"}"
+  },
+  {
+   "id": "ft0042:demand_pain",
+   "gold": 3.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain related to a need for a real\u2011time solar system explorer.\"}"
+  },
+  {
+   "id": "ft0042:competition",
+   "gold": 3.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_8568fbd88892#c0\", \"card_c30bb5700c2d#c0\"], \"reason\": \"Several existing projects like SpaceBl2.net, Gravity, and others provide similar real\u2011time solar system simulators; there are several active players.\"}"
+  },
+  {
+   "id": "ft0042:differentiation",
+   "gold": 2.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_8568fbd88892#c0\", \"card_c30bb5700c2d#c0\"], \"reason\": \"The idea overlaps with other real\u2011time solar system simulators; small differences are limited to UI and branding.\"}"
+  },
+  {
+   "id": "ft0042:feasibility",
+   "gold": 1.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_8568fbd88892#c0\"], \"reason\": \"Estimated 140\u202fh needed vs 48\u202fh available; the student has required skills (Python, HTML/CSS), aligning with the estimated workload.\"}"
+  },
+  {
+   "id": "ft0042:learning",
+   "gold": 4.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_8568fbd88892#c0\"], \"reason\": \"Building a real\u2011time solar system viewer will teach web development skills (HTML/CSS/JavaScript), adding new tech stack compared to current projects.\"}"
+  },
+  {
+   "id": "ft0049:demand_pain",
+   "gold": 0.0,
+   "got": 0.0,
+   "reply": "{\"score\": 0.0, \"confidence\": 0.2, \"evidence_ids\": [], \"reason\": \"No evidence mentions a user problem or pain point.\"}"
+  },
+  {
+   "id": "ft0049:competition",
+   "gold": 3.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.7, \"evidence_ids\": [\"card_89b24fb7bc0d#c0\"], \"reason\": \"Several existing dashboards exist for real\u2011time monitoring; however, none are specifically focused on aggregating multiple platforms' trends.\"}"
+  },
+  {
+   "id": "ft0049:differentiation",
+   "gold": 3.0,
+   "got": 2.0,
+   "reply": "{\"score\": 2.0, \"confidence\": 0.6, \"evidence_ids\": [\"card_89b24fb7bc0d#c0\"], \"reason\": \"The idea overlaps with existing real\u2011time OSINT dashboards; minor differences are cosmetic or limited to UI.\"}"
+  },
+  {
+   "id": "ft0049:feasibility",
+   "gold": 5.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.95, \"evidence_ids\": [\"card_89b24fb7bc0d#c0\"], \"reason\": \"Estimated 120\u202fh needed vs 288\u202fh available; the student has required skills (Python, FastAPI, Docker) and the tech stack aligns well with existing examples.\"}"
+  },
+  {
+   "id": "ft0049:risk",
+   "gold": 4.0,
+   "got": 5.0,
+   "reply": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_89b24fb7bc0d#c0\"], \"reason\": \"The idea handles no personal data or payment flows; only aggregated RSS feeds and web searches, presenting minimal legal or platform\u2011dependency risks.\"}"
+  },
+  {
+   "id": "ft0049:learning",
+   "gold": 4.0,
+   "got": 3.0,
+   "reply": "{\"score\": 3.0, \"confidence\": 0.75, \"evidence_ids\": [\"card_89b24fb7bc0d#c0\"], \"reason\": \"Build teaches web development, API integration, multithreading, and some ML techniques beyond current skill set.\"}"
+  }
+ ]
+}

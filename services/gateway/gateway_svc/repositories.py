@@ -100,3 +100,26 @@ class RunRepo:
             select(RunEventRow).where(RunEventRow.run_id == run_id, RunEventRow.seq > after).order_by(RunEventRow.seq)
         )
         return list(rows.scalars())
+
+
+class VersionRepo:
+    def __init__(self, s: AsyncSession) -> None:
+        self.s = s
+
+    async def idea_for_user(self, idea_id: str, user_id: str) -> Idea | None:
+        return (
+            await self.s.execute(select(Idea).where(Idea.id == idea_id, Idea.user_id == user_id))
+        ).scalar_one_or_none()
+
+    async def versions(self, idea_id: str) -> list[IdeaVersion]:
+        rows = await self.s.execute(
+            select(IdeaVersion).where(IdeaVersion.idea_id == idea_id).order_by(IdeaVersion.version)
+        )
+        return list(rows.scalars())
+
+    async def latest_run(self, version_id: str) -> RunRow | None:
+        """The most recent validate run of a version (a version can be re-run)."""
+        rows = await self.s.execute(
+            select(RunRow).where(RunRow.idea_version_id == version_id).order_by(RunRow.created_at.desc()).limit(1)
+        )
+        return rows.scalar_one_or_none()

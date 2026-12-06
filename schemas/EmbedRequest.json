@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "description": "M6 POST /embed: the embedding model lives only in M6; other services ask it for vectors.",
+  "properties": {
+    "kind": {
+      "default": "query",
+      "enum": [
+        "query",
+        "passage"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "texts": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Texts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "texts"
+  ],
+  "title": "EmbedRequest",
+  "type": "object"
+}

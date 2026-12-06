@@ -11,6 +11,10 @@ COPY services/ui/ ./
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29.3-alpine
+USER root
+ARG OS_UPGRADE=1
+RUN if [ "$OS_UPGRADE" = 1 ]; then apk upgrade --no-cache; fi
+USER 101
 # The nginx template routes /api to $API_UPSTREAM (used by docker-compose, which has no Ingress).
 # On Kubernetes the Ingress sends /api straight to the gateway, so that route is not used.
 COPY services/ui/nginx.conf.template /etc/nginx/templates/default.conf.template

@@ -1,50 +1,63 @@
 # Idea Generator with Go / No-Go
 
-A multi-agent system that helps a student choose a project. It collects ideas from public
-sources into a knowledge base, scores an idea on six dimensions with evidence, and a deterministic
-**verdict engine** (not a language model) returns **GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE**,
-with the evidence behind it, how stable it is, and what would make it GO.
+A multi-agent system that helps a student choose a project. It collects real products from public
+sources into a knowledge base, scores an idea on six dimensions with cited evidence, and a
+deterministic **verdict engine** (not a language model) returns **GO, PIVOT, NO-GO or INSUFFICIENT
+EVIDENCE**. Each verdict comes with its evidence, how stable it is, and what would make it GO.
 
-CS4032 Software Construction and Development, semester project. **Status: Phase 1 complete (A).**
+It can also **discover** ideas: agents propose ideas from gaps in the market, a skeptic attacks them,
+a critic keeps only the objections that cite real evidence, and the survivors are validated.
 
-## Architecture (Phase 1)
+CS4032 Software Construction and Development, semester project. **Status: Phases 1–3 complete**
+(see [what is left for us to do by hand](docs/PHASE2_3_MANUAL_STEPS.md)).
+
+## Architecture
 
 ```
-browser ──► Ingress ──/api──► gateway (M1) ──► orchestrator (M3) ──► kb (M6) ◄── ingestion (M6i) ◄── scouts (M4)
-               └──/───► ui (M1)                     │                                                  │
-                                                    ├──► validators (M9) ──► tools (M5) ──► internet ◄─┘
-                                                    └──► verdict (M11)        (only M5 may reach the internet)
-        Postgres + pgvector, Redis (M2)      traces/<run_id>.jsonl (M13 seed)
+browser ──► Ingress ──/api──► gateway (M1) ──► orchestrator (M3) ──┬──► kb (M6) ◄── ingestion (M6i) ◄── scouts (M4)
+               └──/───► ui (M1)      │                              ├──► analyst (M7: niches, trends, gaps)
+                                     └──► critic (M12)              ├──► ideation (M8: ideator, gap analyst, skeptic)
+                                                                    ├──► validators (M9) ──► scorer (M10: fine-tuned, llama.cpp)
+                                                                    ├──► critic (M12)
+                                                                    └──► verdict (M11)
+   every model call and every web page ──► tools (M5) ──► internet    (the only pod allowed out)
+   every service ──► trace (M13) ──► Postgres          Prometheus + Grafana scrape /metrics (M13)
+   Postgres + pgvector, Redis (M2)                     eval harness, tuner, drift, replay (M13)
 ```
 
-| Module | Where | Phase 1 state |
+| Module | Where | What it does |
 |---|---|---|
-| Contracts | `libs/contracts` → `schemas/*.json` → `services/ui/src/contracts.ts` | All shared data shapes; every service imports them |
-| M1 API gateway | `services/gateway` | Register/login (argon2 + JWT), profile, `/validate`, runs, events, ideas; layered routes → services → repositories |
-| M1 UI | `services/ui` | React + TypeScript: login, profile, idea form, live step list, verdict card |
-| M2 storage | `libs/db` | Postgres + pgvector, Alembic migrations, Redis cache |
-| M3 orchestrator | `services/orchestrator` | Linear Validate state machine, persisted and resumable, retries and timeouts, JSONL trace |
-| M4 scouts | `services/scouts` | Hacker News (Algolia API) and GitHub REST, only through M5 |
-| M5 tool layer | `services/tools` | `/fetch` (allow-list, User-Agent, politeness delay, cache, retries) and `/llm` (Anthropic) |
-| M6 knowledge base | `services/kb` | Chunking (`card_x#c0`), bge-small embeddings, pgvector search with filters, idempotent indexing |
-| M6i ingestion | `jobs/ingestion` | Validate, dedupe, index; seeds from `data/snapshot` (700 cards) |
-| M9 validators | `services/validators` | Computed features + four scorers; hosted model or offline heuristic; abstains without evidence |
-| M11 verdict engine | `services/verdict` | **Complete:** gates, score, confidence, thresholds, sensitivity, what-if (59 tests) |
-| M14 platform | `.github/workflows`, `k8s/`, `scripts/`, Dockerfiles | CI checks, 9 images, Kubernetes manifests, k3d scripts |
+| Contracts | `libs/contracts` → `schemas/` → `services/ui/src/contracts.ts` | Every shared data shape (Pydantic → JSON Schema → TypeScript) |
+| M1 gateway + UI | `services/gateway`, `services/ui` | Auth (argon2 + JWT), rate limits, validate/discover/history/compare/challenge/what-if; React UI with live progress (SSE) |
+| M2 storage | `libs/db` | Postgres + pgvector, Alembic migrations 0001–0004, Redis caches |
+| M3 orchestrator | `services/orchestrator` | Validate and Discover state machines: resumable, budgets, approval and question pauses, step and verdict caches, record/replay |
+| M4 scouts | `services/scouts` | Hacker News (Show HN, Ask HN), GitHub, Dev.to, Product Hunt (optional), all through M5 |
+| M5 tool layer | `services/tools` | `/fetch` (allow-list, robots.txt, budgets, cache, injection stripping) and `/llm` (Groq, rate-limited, token budgets) |
+| M6 knowledge base | `services/kb`, `jobs/ingestion` | Chunking, bge-small embeddings, hybrid search (vector + keyword, RRF) with a cross-encoder reranker |
+| M7 analyst | `services/analyst` | k-means niches, monthly trends (rising / flat / saturated), gaps |
+| M8 ideation | `services/ideation` | Ideator, gap analyst and skeptic agents; up to 3 debate rounds |
+| M9 validators | `services/validators` | Features + four scorers under versioned rubrics and prompts; clarifying questions; abstain without evidence |
+| M10 scorer | `services/scorer`, `jobs/finetune` | QLoRA fine-tuned Qwen2.5-1.5B in a llama.cpp sidecar; hosted fallback; dataset builder, Colab notebook, comparison |
+| M11 verdict engine | `services/verdict` | Gates, weighted score, critic penalties, confidence, thresholds, sensitivity (14 runs), what would make it GO |
+| M12 critic | `services/critic` | Keeps only objections backed by evidence; "challenge this score"; input rail against prompt injection |
+| M13 AgenticOps | `services/trace`, `services/agenticops`, `k8s/monitoring` | Central traces, replay, eval harness (confusion matrix, false GOs), threshold tuning, drift (PSI), dashboards, alerts |
+| M14 platform | `.github/`, `Jenkinsfile`, `jenkins/`, `k8s/`, `scripts/` | CI (tests, types, Trivy, kubeconform, retrieval gate), Jenkins CD with rollback, 15 images, k3d, HPA, NetworkPolicies, CronJobs |
 
-Design decisions are in [`docs/decisions/`](docs/decisions/). The plan for all three phases is in
-[`docs/PLAN.md`](docs/PLAN.md).
+Design decisions: [`docs/decisions/`](docs/decisions/) (0001–0014). How to run it day to day:
+[`docs/OPERATIONS.md`](docs/OPERATIONS.md). Plan: [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Quick start (docker compose)
 
-Needs Docker. About 10 minutes the first time (the knowledge-base image downloads the embedding model).
+Needs Docker (Docker Desktop on Windows). About 10 minutes the first time.
 
 ```bash
 cp .env.example .env
 ```
 
-Set `JWT_SECRET` in `.env` (generate one with `python -c "import secrets; print(secrets.token_hex(32))"`).
-Optionally set `ANTHROPIC_API_KEY`; without it the scorers use the offline heuristic baseline.
+In `.env`:
+- set `JWT_SECRET` (generate one with `python -c "import secrets; print(secrets.token_hex(32))"`);
+- set `GROQ_API_KEY` (free at console.groq.com). Without it, the scorers use the offline heuristic,
+  niches get keyword names, and Discover cannot debate.
 
 ```bash
 docker compose up -d --build
@@ -54,12 +67,37 @@ docker compose up -d --build
 docker compose run --rm seed
 ```
 
-Open http://localhost:8080, sign up, save a profile, and validate an idea. Then try the end-to-end
-check:
+```bash
+docker compose run --rm analyst-build
+```
+
+Open http://localhost:8080, sign up, save a profile, and validate an idea or discover some. Then run
+the end-to-end check:
 
 ```bash
 BASE_URL=http://localhost:8080 ./scripts/smoke_test.sh
 ```
+
+Optional extras:
+
+```bash
+docker compose --profile monitoring up -d
+```
+
+That starts Grafana on http://localhost:3000 and Prometheus on http://localhost:9090.
+
+```bash
+docker compose --profile finetuned up -d
+```
+
+That serves the fine-tuned model. It needs `models/scorer.gguf` and `SCORER_BACKEND=finetuned`
+(see [`jobs/finetune/README.md`](jobs/finetune/README.md)).
+
+```bash
+docker compose run --rm eval
+```
+
+That runs the labelled set through the whole system and writes the confusion matrix to `eval/results/`.
 
 ## Run on Kubernetes (k3d)
 
@@ -77,15 +115,16 @@ TAG=$(git rev-parse --short HEAD) && ./scripts/build-images.sh $TAG && ./scripts
 ./scripts/deploy.sh $(git rev-parse --short HEAD)
 ```
 
-Open http://localhost:8080 (the Ingress sends `/api` to the gateway and everything else to the UI).
-Then check that only M5 can reach the internet:
+Open http://localhost:8080. Then check the system and its network rules:
 
 ```bash
-./scripts/netpol-test.sh
+./scripts/smoke_test.sh && ./scripts/netpol-test.sh
 ```
 
-Useful commands: `kubectl -n idea-validator get pods`, `kubectl -n idea-validator logs deploy/orchestrator`,
-`kubectl -n idea-validator rollout undo deploy/gateway`.
+Scaling, rollback, logs, traces, replay, Grafana and troubleshooting are in
+[`docs/OPERATIONS.md`](docs/OPERATIONS.md). Jenkins (`./scripts/jenkins-up.sh`, then
+http://localhost:8081) runs test → build → push → deploy → smoke test on every change, and rolls
+back if the smoke test fails.
 
 ## Develop locally without Docker
 
@@ -98,11 +137,11 @@ docker compose up -d postgres redis
 ```
 
 ```bash
-export TEST_DATABASE_URL=postgresql+psycopg://idea:idea@localhost:5432/idea_test
+docker compose exec postgres createdb -U idea idea_test
 ```
 
 ```bash
-docker compose exec postgres createdb -U idea idea_test
+export TEST_DATABASE_URL=postgresql+psycopg://idea:idea@localhost:5432/idea_test
 ```
 
 ```bash
@@ -121,40 +160,56 @@ After changing anything in `libs/contracts`, regenerate the schemas and the UI t
 python -m contracts.export_schemas && (cd services/ui && npm run gen:types)
 ```
 
-Ports when running services by hand (`uvicorn <pkg>.main:app --port N`): gateway 8000,
-orchestrator 8001, verdict 8002, validators 8003, kb 8004, tools 8005, UI dev server 5173.
+To run services by hand, use `uvicorn <pkg>.main:app --port N` and point each caller at the others
+with the `*_URL` variables (`KB_URL`, `TOOLS_URL`, `ORCHESTRATOR_URL`, ...). The defaults are the
+Compose and Kubernetes service names.
 
 ## Data
 
-`data/snapshot/` holds the Phase 1 card snapshot (400 Hacker News "Show HN" posts, 300 GitHub
-repositories) so the system does not depend on those sites being up. Refresh it through M5:
+`data/snapshot/` holds 1,882 cards: 900 Show HN, 282 Ask HN, 400 GitHub repositories and 300 Dev.to
+posts. The system does not depend on those sites being up. Refresh a source through M5:
 
 ```bash
 python -m scouts_svc --source hackernews --limit 400 --out data/snapshot/hackernews.jsonl --tools-url http://localhost:8005
 ```
 
-Only public data is kept (name, public text, public URL). Every card keeps its source URL and every
+Only public data is kept (name, public text, public URL). Every card keeps its source URL, and every
 verdict links to it.
 
 ## How the verdict is decided
 
-Language models only produce evidence-backed scores; `services/verdict` turns them into a verdict by
-fixed rules from [`config/verdict.yaml`](config/verdict.yaml) (a ConfigMap on Kubernetes):
-evidence gate → feasibility gate → risk gate → missing scores → duplicate gate → weighted score and
-confidence → thresholds → sensitivity check (14 runs) → what would make it GO. The first unit test
-reproduces the worked example in the description (70.5 → GO, BORDERLINE). See
-[`docs/decisions/0003-verdict-engine-decisions.md`](docs/decisions/0003-verdict-engine-decisions.md).
+Language models only produce evidence-backed scores. `services/verdict` turns them into a verdict by
+fixed rules from [`config/verdict.yaml`](config/verdict.yaml), in this order:
+
+1. evidence gate
+2. feasibility gate
+3. risk gate
+4. missing scores
+5. duplicate gate
+6. critic penalties
+7. weighted score and confidence
+8. thresholds
+9. sensitivity check (14 runs)
+10. what would make it GO
+
+The first unit test reproduces the worked example in the description (70.5 → GO, BORDERLINE). See
+[`0003`](docs/decisions/0003-verdict-engine-decisions.md) and
+[`0010`](docs/decisions/0010-critic-penalties-and-questions.md). Thresholds are tuned on the
+labelled set with `python -m agenticops.tune` (5-fold cross-validation; false GOs cost more than
+other errors).
 
 ## Repository layout
 
 ```
-libs/        contracts (Pydantic), common (app factory, tracing, clients), db (models, migrations)
-services/    gateway, ui, orchestrator, scouts, tools, kb, validators, verdict
-jobs/        ingestion
-config/      verdict rules        rubrics/   versioned scoring rubrics
-eval/        retrieval queries and results
-k8s/         base manifests, one-off jobs
-scripts/     build, push, deploy, smoke and NetworkPolicy tests
+libs/        contracts (Pydantic), common (app factory, tracing, clients, guardrails), db (models, migrations)
+services/    gateway, ui, orchestrator, scouts, tools, kb, analyst, ideation, validators, scorer,
+             verdict, critic, trace, agenticops
+jobs/        ingestion, finetune (dataset builder, QLoRA notebook, comparison)
+config/      verdict rules, run budgets      rubrics/  prompts/  versioned, with an index each
+eval/        labelled ideas, retrieval queries, results
+k8s/         base manifests, jobs, monitoring (Prometheus, Grafana, alerts)
+jenkins/     Jenkins image, plugins, configuration as code
+scripts/     k3d, build, push, deploy, smoke, NetworkPolicy, Jenkins, model loading
 schemas/     JSON Schema exported from libs/contracts
-docs/        plan, decisions, AI-usage log
+docs/        plan, decisions, operations, manual steps, report draft, AI-usage log
 ```

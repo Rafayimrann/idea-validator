@@ -1,0 +1,64 @@
+# M7 niche and trend analyst API (/niches, /gaps, /match). The monthly build is the analyst-build CronJob.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyst
+  labels: { app: analyst, part-of: idea-validator }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: analyst }
+  template:
+    metadata:
+      labels:
+        app: analyst
+        part-of: idea-validator
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: analyst
+          image: analyst
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL, optional: false } }
+            - { name: KB_URL, value: "http://kb:8000" }
+            - { name: TOOLS_URL, value: "http://tools:8000" }
+            - { name: TRACE_URL, value: "http://trace:8000" }
+            - name: LLM_BULK_MODEL
+              valueFrom: { configMapKeyRef: { name: app-config, key: LLM_BULK_MODEL } }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:   # starting values; tune from `kubectl top pods` (docs/OPERATIONS.md)
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: traces, mountPath: /app/traces }
+            - { name: prompts, mountPath: /app/prompts, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: traces, emptyDir: {} }
+        - name: prompts
+          configMap: { name: prompts }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: analyst, labels: { app: analyst } }
+spec:
+  selector: { app: analyst }
+  ports: [{ name: http, port: 8000, targetPort: http }]

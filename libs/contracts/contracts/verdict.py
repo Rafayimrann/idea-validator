@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+from contracts.agents import Objection
 from contracts.enums import Dimension, GateStatus, Goal, Stability, VerdictLabel
 from contracts.scoring import DimensionScore, GateInputs
 
@@ -76,6 +77,10 @@ class VerdictRequest(BaseModel):
         default=None, description="Override the goal preset; must add to 100"
     )
     rubrics_version: str = ""
+    accepted_objections: list[Objection] = Field(
+        default_factory=list, description="Objections the critic accepted; M11 applies the §5.3 penalties"
+    )
+    prompts_version: str = ""
 
 
 class WhatIfRequest(BaseModel):
@@ -100,6 +105,9 @@ class Verdict(BaseModel):
     thresholds: Thresholds
     scores: list[DimensionScore]
     missing_dimensions: list[Dimension] = Field(default_factory=list)
+    penalties: dict[Dimension, float] = Field(
+        default_factory=dict, description="Score points removed per dimension by accepted objections"
+    )
     weakest_dimension: Dimension | None = None
     reasons: list[str] = Field(default_factory=list, description="Plain-language why, in order")
     what_would_make_go: list[WhatIfSuggestion] = Field(default_factory=list)
