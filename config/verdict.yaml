@@ -4,7 +4,7 @@ engine_version: m11@v1
 weights_version: w1
 
 thresholds:
-  T_go: 70        # GO needs score >= T_go and no floor breach
+  T_go: 68        # GO needs score >= T_go and no floor breach
   T_no: 50        # below T_no is NO-GO; between is PIVOT
   floor: 1.5      # applies to the first five dimensions (not learning)
 
