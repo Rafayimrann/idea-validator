@@ -102,15 +102,14 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
           load: true
+      # Trivy's own image at a pinned version, not trivy-action: that action's old tags and the Trivy
+      # releases it downloads have been removed, which broke every scan job.
       - name: Trivy scan (fail on fixable HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@v0.33.1   # tags carry a "v"; the bare 0.33.1 tag is gone
-        with:
-          image-ref: ${{ matrix.image }}:${{ github.sha }}
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-          format: table
-          trivyignores: .trivyignore
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          -v "$PWD/.trivyignore:/.trivyignore:ro" aquasec/trivy:0.77.0 image
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --ignorefile /.trivyignore
+          --format table ${{ matrix.image }}:${{ github.sha }}
 
   manifests:
     name: manifests (kustomize + kubeconform)
