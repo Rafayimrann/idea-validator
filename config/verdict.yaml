@@ -25,6 +25,11 @@ sensitivity:
   weight_delta: 0.2   # each weight moved up and down by 20% (difference shared by the others)
   score_delta: 1.0    # the least confident score moved up and down by one point
 
+challenge:
+  penalty_per_objection: 0.5   # each objection the critic accepts lowers that score by 0.5
+  max_penalty: 1.0             # ... by at most 1.0 per dimension
+  confidence_penalty: 0.1      # and its confidence by 0.1 per accepted objection
+
 whatif:
   step: 0.5           # score changes are searched in steps of 0.5
   max_suggestions: 3

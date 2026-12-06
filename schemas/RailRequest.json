@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "text": {
+      "maxLength": 20000,
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "title": "RailRequest",
+  "type": "object"
+}

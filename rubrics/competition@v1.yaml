@@ -1,0 +1,12 @@
+dimension: competition
+version: 1
+scale: 0-5   # 5 = little competition (good for the student)
+anchors:
+  5: "No direct competitor in the knowledge base."
+  4: "One or two small or inactive competitors."
+  3: "A few competitors, none dominant."
+  2: "Several active competitors for the same users."
+  1: "Many competitors or one dominant product."
+  0: "Saturated: many strong products doing exactly this."
+features: [competitor_count, max_similarity]
+output_schema: score, confidence, evidence_ids, reason

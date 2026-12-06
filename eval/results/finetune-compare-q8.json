@@ -1,0 +1,99 @@
+{
+  "created_at": "2026-12-05T21:30:22+00:00",
+  "data": "jobs/finetune/data",
+  "n": 63,
+  "gold_from_hand": 0,
+  "summary": {
+    "finetuned": {
+      "asked": 63,
+      "fell_back": 0,
+      "usable": 63,
+      "usable_rate": 1.0,
+      "mae": 0.873,
+      "within_0_5": 0.46,
+      "within_1_0": 0.825,
+      "invented_ids": 0,
+      "latency_ms_p50": 18421,
+      "mae_by_dimension": {
+        "demand_pain": 0.909,
+        "competition": 0.455,
+        "differentiation": 0.636,
+        "feasibility": 1.727,
+        "risk": 1.0,
+        "learning": 0.545
+      }
+    },
+    "heuristic": {
+      "asked": 63,
+      "fell_back": 0,
+      "usable": 63,
+      "usable_rate": 1.0,
+      "mae": 1.325,
+      "within_0_5": 0.46,
+      "within_1_0": 0.683,
+      "invented_ids": 0,
+      "latency_ms_p50": null,
+      "mae_by_dimension": {
+        "demand_pain": 3.773,
+        "competition": 0.636,
+        "differentiation": 0.909,
+        "feasibility": 0.636,
+        "risk": 1.25,
+        "learning": 0.727
+      }
+    }
+  },
+  "did_not_help": [
+    {
+      "id": "ft0012:feasibility",
+      "dimension": "feasibility",
+      "gold": 1.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 1.0,
+      "gap": 4.0,
+      "finetuned_reason": "Estimated 90\u202fh needed vs 36\u202fh available; the student has required skills (python, html, css) and the compute is a laptop, providing a large margin."
+    },
+    {
+      "id": "ft0042:feasibility",
+      "dimension": "feasibility",
+      "gold": 1.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 1.0,
+      "gap": 4.0,
+      "finetuned_reason": "Estimated 140\u202fh needed vs 48\u202fh available; the student\u2019s skills (python, html, css) match the required web\u2011app components, and the project fits comfortably within the student\u2019s time and skill set."
+    },
+    {
+      "id": "ft0009:demand_pain",
+      "dimension": "demand_pain",
+      "gold": 4.0,
+      "finetuned": 0.0,
+      "better": "heuristic",
+      "better_score": 5.0,
+      "gap": 3.0,
+      "finetuned_reason": "No evidence mentions a user problem or demand for a tool to extract Apple Health data."
+    },
+    {
+      "id": "ft0042:demand_pain",
+      "dimension": "demand_pain",
+      "gold": 3.0,
+      "finetuned": 0.0,
+      "better": "heuristic",
+      "better_score": 4.0,
+      "gap": 2.0,
+      "finetuned_reason": "No evidence mentions a user problem or demand for a real-time solar system explorer."
+    },
+    {
+      "id": "ft0017:feasibility",
+      "dimension": "feasibility",
+      "gold": 2.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 0.5,
+      "gap": 1.5,
+      "finetuned_reason": "Estimated 168\u202fh needed vs 120\u202fh available; the student\u2019s skills (python, fastapi, docker) match the web app stack, and the project size is within the student\u2019s portfolio goals."
+    }
+  ],
+  "errors": []
+}

@@ -161,11 +161,53 @@
       ],
       "title": "Goal",
       "type": "string"
+    },
+    "Objection": {
+      "additionalProperties": false,
+      "description": "An argument against an idea on one dimension, which must cite evidence (from the Skeptic,\nor from a student pressing \"Challenge\").",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "objection_id": {
+          "title": "Objection Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objection_id",
+        "dimension",
+        "text"
+      ],
+      "title": "Objection",
+      "type": "object"
     }
   },
   "additionalProperties": false,
   "description": "M3 -> M11 POST /verdict.",
   "properties": {
+    "accepted_objections": {
+      "description": "Objections the critic accepted; M11 applies the \u00a75.3 penalties",
+      "items": {
+        "$ref": "#/$defs/Objection"
+      },
+      "title": "Accepted Objections",
+      "type": "array"
+    },
     "gate_inputs": {
       "$ref": "#/$defs/GateInputs"
     },
@@ -174,6 +216,11 @@
     },
     "idea_id": {
       "title": "Idea Id",
+      "type": "string"
+    },
+    "prompts_version": {
+      "default": "",
+      "title": "Prompts Version",
       "type": "string"
     },
     "rubrics_version": {

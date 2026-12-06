@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "Objection": {
+      "additionalProperties": false,
+      "description": "An argument against an idea on one dimension, which must cite evidence (from the Skeptic,\nor from a student pressing \"Challenge\").",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "objection_id": {
+          "title": "Objection Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objection_id",
+        "dimension",
+        "text"
+      ],
+      "title": "Objection",
+      "type": "object"
+    },
+    "ObjectionVerdict": {
+      "properties": {
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "objection_id": {
+          "title": "Objection Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objection_id",
+        "accepted",
+        "reason"
+      ],
+      "title": "ObjectionVerdict",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "accepted": {
+      "items": {
+        "$ref": "#/$defs/Objection"
+      },
+      "title": "Accepted",
+      "type": "array"
+    },
+    "model": {
+      "default": "",
+      "title": "Model",
+      "type": "string"
+    },
+    "verdicts": {
+      "items": {
+        "$ref": "#/$defs/ObjectionVerdict"
+      },
+      "title": "Verdicts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "verdicts",
+    "accepted"
+  ],
+  "title": "ChallengeResponse",
+  "type": "object"
+}

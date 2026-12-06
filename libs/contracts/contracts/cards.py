@@ -1,9 +1,11 @@
 from datetime import date, datetime
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 CARD_ID_PATTERN = r"^card_[a-z0-9]{6,32}$"
 EVIDENCE_ID_PATTERN = r"^card_[a-z0-9]{6,32}#c\d+$"
+EvidenceId = Annotated[str, Field(pattern=EVIDENCE_ID_PATTERN)]
 
 
 class IdeaCard(BaseModel):
@@ -39,4 +41,7 @@ class EvidenceItem(BaseModel):
     url: HttpUrl
     published_at: date | None = None
     retrieved_at: datetime
-    score: float | None = Field(default=None, description="Retrieval similarity, higher is closer")
+    score: float | None = Field(
+        default=None, description="Cosine similarity to the query (0..1), whatever the search mode"
+    )
+    rank_score: float | None = Field(default=None, description="Score the results were ordered by (RRF or reranker)")

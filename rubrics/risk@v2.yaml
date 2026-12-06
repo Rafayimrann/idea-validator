@@ -1,0 +1,34 @@
+# risk rubric v2: v1 anchors plus one worked example per score level (Guide §10).
+dimension: risk
+version: 2
+scale: 0-5
+anchors:
+  5: No legal, privacy, safety or platform-dependency concern.
+  4: A minor concern with a clear mitigation.
+  3: Handles personal data or depends on one platform's API, manageable with care.
+  2: Several concerns (personal data, payments, platform terms).
+  1: A serious concern that needs legal or expert review.
+  0: 'A blocker: illegal, unsafe or against platform terms.'
+features:
+- soft_risks
+- risk_blockers
+output_schema: score, confidence, evidence_ids, reason
+examples:
+- input: 'A local notes tool: no personal data shared, no platform dependency.'
+  expected:
+    score: 5
+- input: Stores emails for login only, with a clear privacy policy.
+  expected:
+    score: 4
+- input: Depends on one platform's public API, or handles mildly personal data.
+  expected:
+    score: 3
+- input: Handles payments and personal data, and relies on one platform's terms.
+  expected:
+    score: 2
+- input: Health or financial advice that needs expert or legal review.
+  expected:
+    score: 1
+- input: 'A blocker: scraping a platform that forbids it, diagnosing illness, or gambling.'
+  expected:
+    score: 0

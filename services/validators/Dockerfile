@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# M9 Validation agents. Rubrics are baked in and can be overridden by a ConfigMap at /app/rubrics.
+# M9 Validation agents (four scorers). Rubrics and prompts are baked in; ConfigMaps can override them.
 # Build from the repository root:  docker build -f services/validators/Dockerfile -t validators:$(git rev-parse --short HEAD) .
 FROM python:3.12.16-slim AS build
 WORKDIR /src
@@ -11,11 +11,16 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     pip install --no-cache-dir --prefix=/install libs/contracts libs/common services/validators
 
 FROM python:3.12.16-slim
-RUN useradd --create-home --uid 10001 app && mkdir -p /app/traces && chown app /app/traces
+# Security fixes from Debian on top of the pinned base (Trivy fails the build on fixable HIGH/CRITICAL).
+ARG OS_UPGRADE=1
+RUN if [ "$OS_UPGRADE" = 1 ]; then apt-get update && apt-get upgrade -y --no-install-recommends \
+      && rm -rf /var/lib/apt/lists/*; fi \
+    && useradd --create-home --uid 10001 app && mkdir -p /app/traces && chown app /app/traces
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY rubrics/ /app/rubrics/
-ENV RUBRICS_DIR=/app/rubrics
+COPY prompts/ /app/prompts/
+ENV RUBRICS_DIR=/app/rubrics PROMPTS_DIR=/app/prompts
 ENV PYTHONUNBUFFERED=1 TRACE_DIR=/app/traces
 USER 10001
 EXPOSE 8000

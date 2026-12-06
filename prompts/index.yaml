@@ -1,0 +1,12 @@
+# Prompt registry (M13). Every model call records the id of the prompt it used (e.g. scorer@v3),
+# and every verdict records the set version below. Changing a prompt = new file version + a new
+# evaluation run; the old file stays so earlier runs can be replayed exactly.
+set_version: p3
+active:
+  scorer: scorer@v3
+  scorer_single: scorer_single@v3
+  niche_namer: niche_namer@v1
+  ideator: ideator@v1
+  gap_analyst: gap_analyst@v1
+  skeptic: skeptic@v1
+  critic: critic@v1

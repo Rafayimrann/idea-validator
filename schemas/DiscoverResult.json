@@ -1,0 +1,162 @@
+{
+  "$defs": {
+    "DebateRound": {
+      "properties": {
+        "defeated": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "title -> accepted objections",
+          "title": "Defeated",
+          "type": "object"
+        },
+        "proposed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Proposed",
+          "type": "array"
+        },
+        "round": {
+          "title": "Round",
+          "type": "integer"
+        },
+        "survived": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Survived",
+          "type": "array"
+        }
+      },
+      "required": [
+        "round",
+        "proposed"
+      ],
+      "title": "DebateRound",
+      "type": "object"
+    },
+    "DiscoverIdea": {
+      "properties": {
+        "gap_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gap Evidence Ids",
+          "type": "array"
+        },
+        "idea_id": {
+          "title": "Idea Id",
+          "type": "string"
+        },
+        "niche": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Niche"
+        },
+        "rank": {
+          "title": "Rank",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "stability": {
+          "$ref": "#/$defs/Stability"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "rank",
+        "idea_id",
+        "title",
+        "text",
+        "verdict",
+        "stability",
+        "score",
+        "reason"
+      ],
+      "title": "DiscoverIdea",
+      "type": "object"
+    },
+    "Stability": {
+      "enum": [
+        "STABLE",
+        "BORDERLINE"
+      ],
+      "title": "Stability",
+      "type": "string"
+    },
+    "VerdictLabel": {
+      "enum": [
+        "GO",
+        "PIVOT",
+        "NO-GO",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "title": "VerdictLabel",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "ideas": {
+      "items": {
+        "$ref": "#/$defs/DiscoverIdea"
+      },
+      "title": "Ideas",
+      "type": "array"
+    },
+    "niches": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Niches",
+      "type": "array"
+    },
+    "rounds": {
+      "items": {
+        "$ref": "#/$defs/DebateRound"
+      },
+      "title": "Rounds",
+      "type": "array"
+    }
+  },
+  "required": [
+    "ideas",
+    "rounds"
+  ],
+  "title": "DiscoverResult",
+  "type": "object"
+}

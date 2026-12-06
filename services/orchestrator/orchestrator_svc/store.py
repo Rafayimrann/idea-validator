@@ -1,13 +1,13 @@
-"""Postgres implementation of RunStore (runs, run_events, verdicts, dimension_scores, traces_index)."""
+"""Postgres implementation of RunStore (runs, run_events, ideas, verdicts, dimension_scores, traces_index)."""
 
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from contracts import RunStatus, Verdict
-from ideadb.models import DimensionScoreRow, RunEventRow, RunRow, TraceIndex, VerdictRow
+from contracts import IdeaSource, RunKind, RunStatus, Verdict
+from ideadb.models import DimensionScoreRow, Idea, IdeaVersion, RunEventRow, RunRow, TraceIndex, VerdictRow
 from orchestrator_svc.machine import RunState
 
 
@@ -28,11 +28,13 @@ class PgRunStore:
                 run_id=row.id,
                 status=RunStatus(row.status),
                 state=dict(row.state or {}),
+                kind=RunKind(row.kind),
                 steps_done=list(row.steps_done or []),
                 current_step=row.current_step,
                 cost_usd=row.cost_usd,
                 error=row.error,
                 idea_version_id=row.idea_version_id,
+                user_id=row.user_id,
             )
 
     async def save_progress(self, run: RunState) -> None:
@@ -62,7 +64,13 @@ class PgRunStore:
             await s.commit()
 
     async def add_event(
-        self, run_id: str, type: str, step: str | None, data: dict[str, Any], cost_usd: float = 0.0
+        self,
+        run_id: str,
+        type: str,
+        step: str | None,
+        data: dict[str, Any],
+        cost_usd: float = 0.0,
+        agent: str | None = None,
     ) -> None:
         async with self.factory() as s:
             seq = (
@@ -70,7 +78,13 @@ class PgRunStore:
             ).scalar_one()
             s.add(
                 RunEventRow(
-                    run_id=run_id, seq=seq + 1, type=type, step=step, agent="orchestrator", data=data, cost_usd=cost_usd
+                    run_id=run_id,
+                    seq=seq + 1,
+                    type=type,
+                    step=step,
+                    agent=agent or "orchestrator",
+                    data=data,
+                    cost_usd=cost_usd,
                 )
             )
             await s.commit()
@@ -81,18 +95,26 @@ class PgRunStore:
         async with self.factory() as s:
             existing = (await s.execute(select(VerdictRow).where(VerdictRow.run_id == run.run_id))).scalar_one_or_none()
             if existing is not None:
-                return  # idempotent: a resumed run may reach save twice
-            row = VerdictRow(
-                run_id=run.run_id,
-                idea_version_id=run.idea_version_id,
-                verdict=verdict.verdict.value,
-                stability=verdict.stability.value,
-                score=verdict.score,
-                confidence=verdict.confidence,
-                engine_version=verdict.versions.engine,
-                payload=verdict.model_dump(mode="json"),
-            )
-            s.add(row)
+                # a resumed run reaching save twice, or a student challenge: update in place
+                existing.verdict = verdict.verdict.value
+                existing.stability = verdict.stability.value
+                existing.score = verdict.score
+                existing.confidence = verdict.confidence
+                existing.payload = verdict.model_dump(mode="json")
+                await s.execute(delete(DimensionScoreRow).where(DimensionScoreRow.verdict_id == existing.id))
+                row = existing
+            else:
+                row = VerdictRow(
+                    run_id=run.run_id,
+                    idea_version_id=run.idea_version_id,
+                    verdict=verdict.verdict.value,
+                    stability=verdict.stability.value,
+                    score=verdict.score,
+                    confidence=verdict.confidence,
+                    engine_version=verdict.versions.engine,
+                    payload=verdict.model_dump(mode="json"),
+                )
+                s.add(row)
             await s.flush()
             for d in verdict.scores:
                 s.add(
@@ -108,6 +130,40 @@ class PgRunStore:
                     )
                 )
             await s.commit()
+
+    async def create_child(self, parent: RunState, title: str, text: str) -> str:
+        """A Discover survivor becomes a generated idea with its own Validate run."""
+        profile = parent.state["intake"]["profile"]
+        async with self.factory() as s:
+            idea = Idea(user_id=parent.user_id, title=title[:200], source=IdeaSource.GENERATED.value)
+            s.add(idea)
+            await s.flush()
+            ver = IdeaVersion(
+                idea_id=idea.id,
+                version=1,
+                title=title[:200],
+                text=text[:5000],
+                profile_version=profile.get("version", 1),
+            )
+            s.add(ver)
+            await s.flush()
+            run = RunRow(
+                kind=RunKind.VALIDATE.value,
+                user_id=parent.user_id,
+                idea_id=idea.id,
+                idea_version_id=ver.id,
+                status=RunStatus.QUEUED.value,
+                state={
+                    "input": {
+                        "idea": {"idea_id": idea.id, "version": 1, "title": title[:200], "text": text[:5000]},
+                        "profile": profile,
+                    },
+                    "child_of": parent.run_id,
+                },
+            )
+            s.add(run)
+            await s.commit()
+            return run.id
 
     async def unfinished(self) -> list[str]:
         async with self.factory() as s:

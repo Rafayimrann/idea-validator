@@ -1,0 +1,21 @@
+{
+  "description": "Input rail for student text: instruction-like text is rejected before any agent sees it.",
+  "properties": {
+    "allowed": {
+      "title": "Allowed",
+      "type": "boolean"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    }
+  },
+  "required": [
+    "allowed"
+  ],
+  "title": "RailResponse",
+  "type": "object"
+}

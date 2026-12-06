@@ -1,13 +1,10 @@
-from typing import Annotated
-
 from pydantic import BaseModel, ConfigDict, Field
 
-from contracts.cards import EVIDENCE_ID_PATTERN, EvidenceItem
+from contracts.cards import EvidenceId, EvidenceItem
 from contracts.enums import Dimension
+from contracts.niches import NicheMatch
 from contracts.profile import Profile
 from contracts.trace import TraceRecord
-
-EvidenceId = Annotated[str, Field(pattern=EVIDENCE_ID_PATTERN)]
 
 
 class DimensionScore(BaseModel):
@@ -65,6 +62,8 @@ class ScoreRequest(BaseModel):
     idea: IdeaInput
     profile: Profile
     evidence: list[EvidenceItem]
+    niche: NicheMatch | None = Field(default=None, description="Nearest niche from M7, for trend features")
+    budget_tokens: int | None = Field(default=None, description="Token budget left for this run")
 
 
 class ScoreResponse(BaseModel):
@@ -72,7 +71,44 @@ class ScoreResponse(BaseModel):
     abstained: list[Abstention] = Field(default_factory=list)
     gate_inputs: GateInputs
     rubrics_version: str = ""
+    prompts_version: str = ""
     cost_usd: float = 0.0
+    fallback_scorers: list[str] = Field(
+        default_factory=list,
+        description="Scorers that should have used a model but fell back to the heuristic (timeout, model error, "
+        "rate limit). M3 does not cache such results, so the next run tries the model again.",
+    )
     trace: list[TraceRecord] = Field(
         default_factory=list, description="Model and tool calls made while scoring; M3 writes them to the run trace"
     )
+
+
+class ModelScoreRequest(BaseModel):
+    """M9 -> M10 POST /score: one dimension, in the prompt format the fine-tuned model was trained on."""
+
+    run_id: str = ""
+    dimension: Dimension
+    rubric_ref: str
+    system: str
+    user: str
+    evidence_ids: list[str] = Field(description="Ids the reply may cite")
+
+
+class ModelScoreResponse(BaseModel):
+    score: float = Field(ge=0, le=5)
+    confidence: float = Field(ge=0, le=1)
+    evidence_ids: list[str]
+    reason: str
+    model: str
+    fallback_used: bool = Field(default=False, description="True when M10 fell back to the hosted model")
+    attempts: int = 1
+    latency_ms: int = 0
+    tokens_in: int = 0
+    tokens_out: int = 0
+
+
+class QuestionsRequest(BaseModel):
+    """M3 -> M9 POST /questions: which clarifying questions could change this verdict?"""
+
+    idea: IdeaInput
+    profile: Profile

@@ -1,5 +1,6 @@
-"""M3 Orchestrator API. The gateway creates a run row and calls POST /runs; the run executes in
-the background. On startup, unfinished runs are resumed from their last completed step."""
+"""M3 Orchestrator API. The gateway creates a run row and calls POST /runs; the run executes in the
+background. Student actions (answer, approve, challenge) go through here because the orchestrator owns
+run state. On startup, unfinished runs are resumed from their last completed step."""
 
 import asyncio
 import logging
@@ -9,46 +10,24 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
-from contracts import (
-    ScoreRequest,
-    ScoreResponse,
-    SearchRequest,
-    SearchResponse,
-    StartRunRequest,
-    TraceRecord,
-    Verdict,
-    VerdictRequest,
-)
+from contracts import AnswerRequest, ApproveRequest, Dimension, StartRunRequest, TraceRecord
 from ideadb.session import db_ready, dispose, session_factory
-from orchestrator_svc.machine import ValidateMachine
+from orchestrator_svc import actions
+from orchestrator_svc.cache import Cache, MemoryCache, RedisCache
+from orchestrator_svc.config import Budgets
+from orchestrator_svc.deps import HttpDeps
+from orchestrator_svc.machine import Engine
 from orchestrator_svc.store import PgRunStore, RunNotFoundError
 from svc_common.app import create_app
-from svc_common.http import post_model
 from svc_common.tracing import read_trace
 
 log = logging.getLogger("orchestrator")
 
 
-class HttpDeps:
-    def __init__(self, client: httpx.AsyncClient) -> None:
-        self.client = client
-        self.kb = os.environ.get("KB_URL", "http://kb:8000")
-        self.validators = os.environ.get("VALIDATORS_URL", "http://validators:8000")
-        self.verdict_url = os.environ.get("VERDICT_URL", "http://verdict:8000")
-
-    async def search(self, req: SearchRequest) -> SearchResponse:
-        return await post_model(self.client, f"{self.kb}/search", req, SearchResponse, "kb")
-
-    async def score(self, req: ScoreRequest) -> ScoreResponse:
-        return await post_model(self.client, f"{self.validators}/score", req, ScoreResponse, "validators")
-
-    async def verdict(self, req: VerdictRequest) -> Verdict:
-        return await post_model(self.client, f"{self.verdict_url}/verdict", req, Verdict, "verdict")
-
-
 class State:
-    machine: ValidateMachine
+    engine: Engine
     store: PgRunStore
     client: httpx.AsyncClient
     tasks: set[asyncio.Task[object]]
@@ -58,7 +37,7 @@ state = State()
 
 
 def start(run_id: str) -> None:
-    task: asyncio.Task[object] = asyncio.create_task(state.machine.run(run_id))  # type: ignore[arg-type]
+    task: asyncio.Task[object] = asyncio.create_task(state.engine.run(run_id))  # type: ignore[arg-type]
     state.tasks.add(task)
     task.add_done_callback(state.tasks.discard)
 
@@ -67,7 +46,9 @@ def start(run_id: str) -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     state.client = httpx.AsyncClient(timeout=170.0)
     state.store = PgRunStore(session_factory())
-    state.machine = ValidateMachine(HttpDeps(state.client), state.store)
+    redis_url = os.environ.get("REDIS_URL")
+    cache: Cache = RedisCache(redis_url) if redis_url else MemoryCache()
+    state.engine = Engine(HttpDeps(state.client), state.store, Budgets.load(), cache)
     state.tasks = set()
     try:
         for run_id in await state.store.unfinished():
@@ -85,16 +66,65 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = create_app("orchestrator", ready_check=db_ready, lifespan=lifespan)
 
 
-@app.post("/runs", status_code=202)
-async def start_run(req: StartRunRequest) -> dict[str, str]:
+async def _known(run_id: str) -> None:
     try:
-        await state.store.load(req.run_id)
+        await state.store.load(run_id)
     except RunNotFoundError as e:
         raise HTTPException(status_code=404, detail="run not found") from e
+
+
+@app.post("/runs", status_code=202)
+async def start_run(req: StartRunRequest) -> dict[str, str]:
+    await _known(req.run_id)
     start(req.run_id)
     return {"run_id": req.run_id, "status": "accepted"}
 
 
+@app.post("/runs/{run_id}/answer", status_code=202)
+async def answer(run_id: str, req: AnswerRequest) -> dict[str, str]:
+    await _known(run_id)
+    try:
+        await actions.answer(state.engine, run_id, {a.question_id: a.value for a in req.answers})
+    except actions.ActionError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    start(run_id)
+    return {"run_id": run_id, "status": "resumed"}
+
+
+@app.post("/runs/{run_id}/approve", status_code=202)
+async def approve(run_id: str, req: ApproveRequest) -> dict[str, str]:
+    await _known(run_id)
+    try:
+        await actions.approve(state.engine, run_id, req.approve)
+    except actions.ActionError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    start(run_id)
+    return {"run_id": run_id, "status": "resumed"}
+
+
+class ChallengeBody(BaseModel):
+    dimension: Dimension
+
+
+@app.post("/runs/{run_id}/challenge")
+async def challenge(run_id: str, body: ChallengeBody) -> dict[str, object]:
+    await _known(run_id)
+    try:
+        return await actions.challenge_claim(state.engine, run_id, body.dimension)
+    except actions.ActionError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+
+
 @app.get("/runs/{run_id}/trace", response_model=list[TraceRecord])
 async def trace(run_id: str) -> list[TraceRecord]:
+    """From the trace service when there is one (every service's records), else local files."""
+    url = os.environ.get("TRACE_URL")
+    if url:
+        try:
+            r = await state.client.get(f"{url.rstrip('/')}/runs/{run_id}/trace", timeout=20.0)
+            if r.status_code < 400:
+                return [TraceRecord.model_validate(x) for x in r.json()]
+            log.warning("trace service returned %d", r.status_code)
+        except httpx.HTTPError as e:
+            log.warning("trace service unreachable: %s", e)
     return read_trace(run_id)

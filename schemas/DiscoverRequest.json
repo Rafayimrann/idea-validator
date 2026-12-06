@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "n": {
+      "default": 4,
+      "maximum": 6,
+      "minimum": 1,
+      "title": "N",
+      "type": "integer"
+    },
+    "wish": {
+      "default": "",
+      "description": "A niche or topic, or empty for any",
+      "maxLength": 300,
+      "title": "Wish",
+      "type": "string"
+    }
+  },
+  "title": "DiscoverRequest",
+  "type": "object"
+}

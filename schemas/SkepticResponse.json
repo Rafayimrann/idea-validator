@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "Objection": {
+      "additionalProperties": false,
+      "description": "An argument against an idea on one dimension, which must cite evidence (from the Skeptic,\nor from a student pressing \"Challenge\").",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "objection_id": {
+          "title": "Objection Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objection_id",
+        "dimension",
+        "text"
+      ],
+      "title": "Objection",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "model": {
+      "default": "",
+      "title": "Model",
+      "type": "string"
+    },
+    "objections": {
+      "items": {
+        "$ref": "#/$defs/Objection"
+      },
+      "title": "Objections",
+      "type": "array"
+    }
+  },
+  "required": [
+    "objections"
+  ],
+  "title": "SkepticResponse",
+  "type": "object"
+}

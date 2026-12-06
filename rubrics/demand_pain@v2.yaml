@@ -1,0 +1,35 @@
+# demand_pain rubric v2: v1 anchors plus one worked example per score level (Guide §10).
+dimension: demand_pain
+version: 2
+scale: 0-5
+anchors:
+  5: Five or more independent sources on 2+ platforms show the same strong, recurring problem.
+  4: Four sources on 2+ platforms show the problem; people describe real cost or frustration.
+  3: Two or three sources show the problem, with no clear growth or urgency.
+  2: One or two weak mentions, or the problem is only implied by similar products.
+  1: A single weak or old mention.
+  0: No evidence of the problem.
+features:
+- n_sources
+- n_platforms
+output_schema: score, confidence, evidence_ids, reason
+examples:
+- input: Six posts on HN, GitHub and Dev.to over the last year ask for an offline budget app for students; complaints
+    repeat (subscriptions too expensive, no rent split).
+  expected:
+    score: 5
+- input: Four posts on two platforms describe the same pain of splitting rent with roommates, with clear frustration.
+  expected:
+    score: 4
+- input: Two GitHub repos and one Ask HN thread show interest in student budgeting; no sign of growth.
+  expected:
+    score: 3
+- input: Only similar products exist; nobody describes the problem directly.
+  expected:
+    score: 2
+- input: One three-year-old forum post mentions the need in passing.
+  expected:
+    score: 1
+- input: No retrieved evidence mentions the problem at all.
+  expected:
+    score: 0

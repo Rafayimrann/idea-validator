@@ -1,0 +1,47 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
+    },
+    "outcome": {
+      "enum": [
+        "defended",
+        "removed"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "supporting_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Supporting Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dimension",
+    "outcome",
+    "reason"
+  ],
+  "title": "ClaimChallengeResponse",
+  "type": "object"
+}

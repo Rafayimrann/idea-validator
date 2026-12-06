@@ -1,0 +1,122 @@
+{
+  "$defs": {
+    "NicheMonth": {
+      "properties": {
+        "launches": {
+          "description": "Products launched in this niche that month (supply)",
+          "title": "Launches",
+          "type": "integer"
+        },
+        "mentions": {
+          "description": "Problem posts / questions in this niche that month (demand)",
+          "title": "Mentions",
+          "type": "integer"
+        },
+        "month": {
+          "format": "date",
+          "title": "Month",
+          "type": "string"
+        },
+        "share": {
+          "description": "Niche launches / all launches that month",
+          "title": "Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "launches",
+        "mentions",
+        "share"
+      ],
+      "title": "NicheMonth",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "demand": {
+      "description": "Problem and question posts (demand signals)",
+      "title": "Demand",
+      "type": "integer"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "example_cards": {
+      "description": "Card ids",
+      "items": {
+        "type": "string"
+      },
+      "title": "Example Cards",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "keywords": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Keywords",
+      "type": "array"
+    },
+    "label_source": {
+      "default": "keywords",
+      "enum": [
+        "llm",
+        "keywords"
+      ],
+      "title": "Label Source",
+      "type": "string"
+    },
+    "months": {
+      "items": {
+        "$ref": "#/$defs/NicheMonth"
+      },
+      "title": "Months",
+      "type": "array"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "size": {
+      "description": "Cards in the niche",
+      "title": "Size",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "rising",
+        "flat",
+        "saturated"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "supply": {
+      "description": "Launched products / repositories (competition)",
+      "title": "Supply",
+      "type": "integer"
+    },
+    "trend_slope": {
+      "description": "Relative monthly growth of the niche's share of launches",
+      "title": "Trend Slope",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "size",
+    "supply",
+    "demand",
+    "trend_slope",
+    "status"
+  ],
+  "title": "Niche",
+  "type": "object"
+}

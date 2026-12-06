@@ -1,0 +1,14 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "approve": {
+      "title": "Approve",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "approve"
+  ],
+  "title": "ApproveRequest",
+  "type": "object"
+}

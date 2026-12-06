@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "description": "U7: apply one \"what would make this GO\" suggestion -> a new version, re-scored.",
+  "properties": {
+    "note": {
+      "default": "",
+      "description": "How the student will make the change",
+      "maxLength": 1000,
+      "title": "Note",
+      "type": "string"
+    },
+    "suggestion": {
+      "default": 0,
+      "description": "Index into the verdict's what_would_make_go",
+      "minimum": 0,
+      "title": "Suggestion",
+      "type": "integer"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "title": "WhatIfApplyRequest",
+  "type": "object"
+}

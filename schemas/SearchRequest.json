@@ -60,6 +60,18 @@
       "title": "K",
       "type": "integer"
     },
+    "mode": {
+      "default": "hybrid_rerank",
+      "description": "vector only, keyword only, both merged with RRF, or RRF then cross-encoder rerank",
+      "enum": [
+        "vector",
+        "keyword",
+        "hybrid",
+        "hybrid_rerank"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
     "query": {
       "maxLength": 2000,
       "minLength": 2,

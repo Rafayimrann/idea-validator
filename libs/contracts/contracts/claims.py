@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field
 
-from contracts.scoring import EvidenceId
+from contracts.cards import EvidenceId
 
 
 class Claim(BaseModel):

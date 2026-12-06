@@ -1,0 +1,95 @@
+{
+  "$defs": {
+    "IdeaProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "complaints": {
+          "description": "Added by the Gap Analyst",
+          "items": {
+            "type": "string"
+          },
+          "title": "Complaints",
+          "type": "array"
+        },
+        "gap_evidence_ids": {
+          "description": "Every idea cites its gap evidence",
+          "items": {
+            "pattern": "^card_[a-z0-9]{6,32}#c\\d+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Gap Evidence Ids",
+          "type": "array"
+        },
+        "missing_features": {
+          "description": "Added by the Gap Analyst",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Features",
+          "type": "array"
+        },
+        "niche_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Niche Id"
+        },
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "round": {
+          "default": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 3000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "title",
+        "text",
+        "gap_evidence_ids"
+      ],
+      "title": "IdeaProposal",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "ideas": {
+      "items": {
+        "$ref": "#/$defs/IdeaProposal"
+      },
+      "title": "Ideas",
+      "type": "array"
+    },
+    "model": {
+      "default": "",
+      "title": "Model",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ideas"
+  ],
+  "title": "IdeateResponse",
+  "type": "object"
+}

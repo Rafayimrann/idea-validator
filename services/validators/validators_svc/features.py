@@ -13,7 +13,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from contracts import EvidenceItem, GateInputs, IdeaInput, Profile
+from contracts import EvidenceItem, GateInputs, IdeaInput, NicheMatch, Profile
 
 RELEVANT_SIM = float(os.environ.get("RELEVANT_SIM", "0.62"))
 COMPETITOR_SIM = float(os.environ.get("COMPETITOR_SIM", "0.70"))
@@ -92,6 +92,11 @@ class Features:
     risk_blockers: list[str]
     soft_risks: list[str]
     interest_overlap: list[str] = field(default_factory=list)
+    niche_name: str | None = None
+    niche_status: str | None = None
+    trend_growth: float | None = None
+    niche_supply: int | None = None
+    niche_demand: int | None = None
 
     def as_dict(self) -> dict[str, float | int | str | None]:
         return {
@@ -107,6 +112,11 @@ class Features:
             "risk_blockers": "; ".join(self.risk_blockers) or None,
             "soft_risks": "; ".join(self.soft_risks) or None,
             "interest_overlap": ", ".join(self.interest_overlap) or None,
+            "niche": self.niche_name,
+            "niche_status": self.niche_status,
+            "trend_growth": self.trend_growth,
+            "niche_supply": self.niche_supply,
+            "niche_demand": self.niche_demand,
         }
 
     def gate_inputs(self) -> GateInputs:
@@ -151,7 +161,9 @@ def find_risks(idea: IdeaInput) -> tuple[list[str], list[str]]:
     return blockers, soft
 
 
-def compute(idea: IdeaInput, profile: Profile, evidence: list[EvidenceItem]) -> Features:
+def compute(
+    idea: IdeaInput, profile: Profile, evidence: list[EvidenceItem], niche: NicheMatch | None = None
+) -> Features:
     relevant = [e for e in evidence if (e.score or 0) >= RELEVANT_SIM]
     cards = {e.card_id: e for e in relevant}
     platforms = {e.source for e in cards.values()}
@@ -161,8 +173,9 @@ def compute(idea: IdeaInput, profile: Profile, evidence: list[EvidenceItem]) -> 
     duplicate = best if best is not None and max_sim >= DUPLICATE_SIM else None
     hours, components, missing = estimate_hours(idea, profile)
     blockers, soft = find_risks(idea)
-    idea_words = set(re.findall(r"[a-z]+", f"{idea.title} {idea.text}".lower()))
-    overlap = sorted({i for i in profile.interests if i.lower() in idea_words})
+    niche_words = f"{niche.niche.name} {' '.join(niche.niche.keywords)}" if niche else ""
+    idea_words = set(re.findall(r"[a-z]+", f"{idea.title} {idea.text} {niche_words}".lower()))
+    overlap = sorted({i for i in profile.interests if set(re.findall(r"[a-z]+", i.lower())) & idea_words})
     return Features(
         relevant=relevant,
         n_sources=len(cards),
@@ -177,4 +190,9 @@ def compute(idea: IdeaInput, profile: Profile, evidence: list[EvidenceItem]) -> 
         risk_blockers=blockers,
         soft_risks=soft,
         interest_overlap=overlap,
+        niche_name=niche.niche.name if niche else None,
+        niche_status=niche.niche.status if niche else None,
+        trend_growth=niche.niche.trend_slope if niche else None,
+        niche_supply=niche.niche.supply if niche else None,
+        niche_demand=niche.niche.demand if niche else None,
     )

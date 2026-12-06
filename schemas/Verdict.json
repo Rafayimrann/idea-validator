@@ -360,6 +360,17 @@
       "title": "Missing Dimensions",
       "type": "array"
     },
+    "penalties": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Score points removed per dimension by accepted objections",
+      "propertyNames": {
+        "$ref": "#/$defs/Dimension"
+      },
+      "title": "Penalties",
+      "type": "object"
+    },
     "reasons": {
       "description": "Plain-language why, in order",
       "items": {
