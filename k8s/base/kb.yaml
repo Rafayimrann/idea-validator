@@ -39,9 +39,9 @@ spec:
             initialDelaySeconds: 20
             periodSeconds: 10
             failureThreshold: 3
-          resources:   # starting values; Phase 3 sets them from `kubectl top` measurements
-            requests: { cpu: 100m, memory: 384Mi }
-            limits: { cpu: 1000m, memory: 768Mi }
+          resources:   # measured: ~360-620Mi idle, OOMKilled at 768Mi during the retrieval eval (reranker); see docs/OPERATIONS.md
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: 1000m, memory: 1536Mi }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           volumeMounts:
             - { name: tmp, mountPath: /tmp }

@@ -53,6 +53,10 @@ Requests and limits in `k8s/base/*.yaml` are starting values. After a few runs:
 
 The llama sidecar needs about 2 GB with a 1.5B Q8_0 model (about 1.3 GB at Q4_K_M, which scored worse).
 
+Measured example (kb): about 360 to 620 MiB idle. The first limit (768 MiB) was too low: the kb pod was
+OOMKilled twice while `eval/retrieval/run_eval.py --compare` ran all four search modes, because the
+cross-encoder reranker adds memory under load. The limit is now 1536 MiB and the request 512 MiB.
+
 ## 4. Scaling
 
 - **Gateway:** scaled by the HPA (2–5 replicas at 70 % CPU). To watch it, run

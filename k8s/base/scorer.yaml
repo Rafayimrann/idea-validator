@@ -63,13 +63,13 @@ spec:
             - |
               if [ -f /models/scorer.gguf ]; then
                 exec /app/llama-server -m /models/scorer.gguf --host 127.0.0.1 --port 8080 \
-                  -c 4096 -t 2 --parallel 1 --rope-freq-base 1000000 --no-webui
+                  -c 4096 -t 4 --parallel 1 --rope-freq-base 1000000 --no-webui
               fi
               echo "no /models/scorer.gguf yet: run scripts/load-model.sh; scorer uses the hosted fallback"
               exec sleep infinity
           resources:   # a 1.5B model at Q8_0 is about 1.7 GB in memory, plus the 4096-token KV cache
-            requests: { cpu: 500m, memory: 2Gi }
-            limits: { cpu: "2", memory: 3Gi }
+            requests: { cpu: "1", memory: 2Gi }   # six calls per idea must finish inside the 150 s scorer timeout
+            limits: { cpu: "4", memory: 3Gi }
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
           volumeMounts: [{ name: models, mountPath: /models }]
       volumes:
