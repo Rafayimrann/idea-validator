@@ -1,0 +1,99 @@
+{
+  "created_at": "2026-12-06T13:32:19+00:00",
+  "data": "jobs/finetune/data",
+  "n": 63,
+  "gold_from_hand": 22,
+  "summary": {
+    "finetuned": {
+      "asked": 63,
+      "fell_back": 0,
+      "usable": 63,
+      "usable_rate": 1.0,
+      "mae": 1.175,
+      "within_0_5": 0.302,
+      "within_1_0": 0.683,
+      "invented_ids": 0,
+      "latency_ms_p50": 21501,
+      "mae_by_dimension": {
+        "demand_pain": 1.545,
+        "competition": 0.818,
+        "differentiation": 0.727,
+        "feasibility": 2.091,
+        "risk": 1.25,
+        "learning": 0.636
+      }
+    },
+    "heuristic": {
+      "asked": 63,
+      "fell_back": 0,
+      "usable": 63,
+      "usable_rate": 1.0,
+      "mae": 1.103,
+      "within_0_5": 0.556,
+      "within_1_0": 0.698,
+      "invented_ids": 0,
+      "latency_ms_p50": null,
+      "mae_by_dimension": {
+        "demand_pain": 3.136,
+        "competition": 0.273,
+        "differentiation": 0.727,
+        "feasibility": 0.545,
+        "risk": 1.5,
+        "learning": 0.545
+      }
+    }
+  },
+  "did_not_help": [
+    {
+      "id": "ft0012:feasibility",
+      "dimension": "feasibility",
+      "gold": 1.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 1.0,
+      "gap": 4.0,
+      "finetuned_reason": "Estimated 90\u202fh needed vs 36\u202fh available; the student has required skills (python, html, css) and the compute is a laptop, providing a large margin."
+    },
+    {
+      "id": "ft0042:feasibility",
+      "dimension": "feasibility",
+      "gold": 1.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 1.0,
+      "gap": 4.0,
+      "finetuned_reason": "Estimated 140\u202fh needed vs 48\u202fh available; the student\u2019s skills (python, html, css) match the required web\u2011app components, and the project fits comfortably within the student\u2019s time and skill set."
+    },
+    {
+      "id": "ft0017:feasibility",
+      "dimension": "feasibility",
+      "gold": 1.0,
+      "finetuned": 5.0,
+      "better": "heuristic",
+      "better_score": 0.5,
+      "gap": 3.5,
+      "finetuned_reason": "Estimated 168\u202fh needed vs 120\u202fh available; the student\u2019s skills (python, fastapi, docker) match the web app stack, and the project size is within the student\u2019s portfolio goals."
+    },
+    {
+      "id": "ft0033:competition",
+      "dimension": "competition",
+      "gold": 4.0,
+      "finetuned": 2.0,
+      "better": "heuristic",
+      "better_score": 4.0,
+      "gap": 2.0,
+      "finetuned_reason": "Several open\u2011source projects exist for local\u2011first health and fitness apps, indicating a few competitors but none dominant."
+    },
+    {
+      "id": "ft0049:competition",
+      "dimension": "competition",
+      "gold": 4.0,
+      "finetuned": 2.0,
+      "better": "heuristic",
+      "better_score": 4.0,
+      "gap": 2.0,
+      "finetuned_reason": "Several real\u2011time OSINT dashboards exist, indicating a few competitors but none dominant."
+    }
+  ],
+  "errors": []
+}
