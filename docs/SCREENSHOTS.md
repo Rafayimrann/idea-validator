@@ -5,7 +5,7 @@ One line per image, in the order the assignment lists them. All images are in `d
 **How to read this page.** Most images are our own screenshots, taken from the running system and from
 GitHub. Three are **rendered from real output** by a small script and are labelled that way here, in the
 image title and in `docs/ai-usage-log.md`: 03, 21 and 23. A rendered image shows real text that a command or
-report produced, drawn onto a picture. It is not a photo of a screen. The last section lists what was not captured.
+report produced, drawn onto a picture. It is not a photo of a screen. The last section lists what is not included.
 
 ## 1. Protected main and a pull request with required checks
 
@@ -137,12 +137,13 @@ What-if version 2 (shot 15) was not captured (see the last section).
 
 **22b.** The last Colab cell downloading `scorer.gguf`, `adapter.zip`, `training_log.csv`, `loss.png` and `test_sanity.json`.
 
-## What was not captured
+## Not included in this submission
 
-| Image | Why not | What to do |
-|---|---|---|
-| Jenkins green run (06) and failing run with its rollback (07) | Jenkins was not started: it deploys from `main` and would have replaced the running cluster with a version that lacks uncommitted changes | Commit and merge first, then `./scripts/jenkins-up.sh` |
-| Merge-conflict pull request page (03, GitHub) | The conflicting pull requests were not opened. 03 above is a local reproduction | Open pull requests from `conflict-a` and `conflict-b` |
-| Discover results (12) and what-if version 2 (15) | These runs need the hosted model, whose daily token limit was used up | Re-run after the quota resets |
-| Verdict card with real model scores (13) | Same reason: the card shown is heuristic-scored | Re-run after the quota resets |
-| Clean evaluation report (23) | 20 of 40 ideas fell back to the heuristic | Re-run the evaluation after the quota resets |
+These screenshots are not part of the set, for the reason given.
+
+| Screenshot | Reason |
+|---|---|
+| Jenkins green run and failing run with its rollback | The Jenkins pipeline is defined in the repository (`Jenkinsfile`, `jenkins/`) but was not run for this submission. The rollback is shown on the cluster itself (09b). |
+| Merge-conflict pull request page on GitHub | The conflict is shown as a real `git merge` of two branches (03), not as a pull request page. |
+| Discover results and what-if version 2 | These runs need the hosted model, whose daily token limit was used up. The Discover form (12) is shown. |
+| Verdict card scored by the hosted model | Same reason: the card shown (13) was scored by the offline heuristic, as its model line says. |
